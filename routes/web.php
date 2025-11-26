@@ -1,0 +1,79 @@
+<?php
+
+use Inertia\Inertia;
+use Laravel\Fortify\Features;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\SubmitController;
+use App\Http\Controllers\GetUserInfoController;
+
+Route::get('/', function () {
+    return Inertia::render('Welcome', [
+        'canRegister' => Features::enabled(Features::registration()),
+    ]);
+})->name('home');
+
+Route::get('dashboard', function () {
+    return Inertia::render('Dashboard');
+})->middleware(['auth', 'verified'])->name('dashboard');
+
+Route::match(['get', 'post'], 'editBudget', function () {
+    return Inertia::render('EditBudget');
+})->middleware(['auth', 'verified'])->name('editBudget');
+
+Route::match(['get', 'post'], 'newbudgetincoming', function () {
+    return Inertia::render('NewBudgetIncoming');
+})->middleware(['auth', 'verified'])->name('newbudgetincoming');
+
+Route::match(['get', 'post'], 'newbudgetoutgoing', function () {
+    return Inertia::render('NewBudgetOutgoing');
+})->middleware(['auth', 'verified'])->name('newbudgetoutgoing');
+
+Route::match(['get', 'post'], 'reviewandsave', function () {
+    return Inertia::render('ReviewAndSave');
+})->middleware(['auth', 'verified'])->name('reviewandsave');
+
+Route::post('saveIncomeInfo', [SubmitController::class, 'saveIncomeInfo'])
+    ->middleware(middleware: ['auth', 'verified'])
+    ->name('saveIncomeInfo');
+
+Route::post('saveOutgoingInfo', [SubmitController::class, 'saveOutgoingInfo'])
+    ->middleware(middleware: ['auth', 'verified'])
+    ->name('saveOutgoingInfo');
+
+Route::post('saveEditIncomeInfo', [SubmitController::class, 'saveEditIncomeInfo'])
+    ->middleware(middleware: ['auth', 'verified'])
+    ->name('saveEditIncomeInfo');
+
+Route::post('saveEditOutgoingInfo', [SubmitController::class, 'saveEditOutgoingInfo'])
+    ->middleware(middleware: ['auth', 'verified'])
+    ->name('saveEditOutgoingInfo');
+
+Route::get('getAvailableBudgetDates', [GetUserInfoController::class, 'getAvailableBudgetDates'])
+    ->middleware(['auth', 'verified'])
+    ->name('getAvailableBudgetDates');
+
+Route::get('getUserInfoDonutIncoming', [GetUserInfoController::class, 'getUserInfoDonutIncoming'])
+    ->middleware(['auth', 'verified'])
+    ->name('getUserInfoDonutIncoming');
+
+Route::get('getUserInfoDonutOutgoing', [GetUserInfoController::class, 'getUserInfoDonutOutgoing'])
+    ->middleware(['auth', 'verified'])
+    ->name('getUserInfoDonutOutgoing');
+
+Route::get('getUserInfoBarIncomingOutgoing', [GetUserInfoController::class, 'getUserInfoBarIncomingOutgoing'])
+    ->middleware(['auth', 'verified'])
+    ->name('getUserInfoBarIncomingOutgoing');
+
+Route::get('getUserInfoLineIncomingOutgoing', [GetUserInfoController::class, 'getUserInfoLineIncomingOutgoing'])
+    ->middleware(['auth', 'verified'])
+    ->name('getUserInfoLineIncomingOutgoing');
+
+Route::get('getUserMonthlyDetailsDonutIncoming', [GetUserInfoController::class, 'getUserMonthlyDetailsDonutIncoming'])
+    ->middleware(middleware: ['auth', 'verified'])
+    ->name('getUserMonthlyDetailsDonutIncoming');
+
+Route::get('getUserBillsDueThisWeek', [GetUserInfoController::class, 'getUserBillsDueThisWeek'])
+    ->middleware(middleware: ['auth', 'verified'])
+    ->name('getUserBillsDueThisWeek');
+
+require __DIR__ . '/settings.php';

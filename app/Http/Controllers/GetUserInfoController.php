@@ -1,0 +1,355 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use App\Models\incoming_data_table;
+use App\Models\outgoing_data_table;
+use DateTime;
+
+class GetUserInfoController extends Controller
+{
+    private function getCurrentMonthYearForQuery()
+    {
+        return date('n') . "/" . date('Y');
+    }
+
+    private function rangeWeek($datestr)
+    {
+        date_default_timezone_set(date_default_timezone_get());
+        $dt = strtotime($datestr);
+        return array(
+            "start" => date('N', $dt) == 1 ? date('m/d/Y', $dt) : date('m/d/Y', strtotime('last monday', $dt)),
+            "end" => date('N', $dt) == 7 ? date('m/d/Y', $dt) : date('m/d/Y', strtotime('next sunday', $dt))
+        );
+    }
+
+    /**
+     * Show the user's profile settings page.
+     */
+    public function getUserInfoDonutIncoming(Request $Request)
+    {
+        $date = $_GET['date'] ?? $this->getCurrentMonthYearForQuery();
+        $userData = DB::table('incoming_data_table')
+            ->select(
+                DB::raw('nameofIncome as name, cast(amountofIncome as INTEGER) as total')
+            )
+            ->where('user_id', '=', $Request->user()->id)
+            ->where('budgetMonthYear', '=', $date)
+            ->get();
+        if (!$userData) {
+            $data = [
+                'status' => 422,
+                'message' => 'User info not found'
+            ];
+            return response()->json($data, 422);
+        }
+        $data = [
+            'status' => 200,
+            'data' => $userData,
+        ];
+        return response()->json($data, 200);
+    }
+
+    /**
+     * Show the user's profile settings page.
+     */
+    public function getUserInfoDonutOutgoing(Request $Request)
+    {
+        $date = $_GET['date'] ?? $this->getCurrentMonthYearForQuery();
+        $userData = DB::table('outgoing_data_table')
+            ->select(
+                DB::raw('nameofOutgoing as name, cast(amountofOutgoing as INTEGER) as total')
+            )
+            ->where('user_id', '=', $Request->user()->id)
+            ->where('budgetMonthYear', '=', $date)
+            ->get();
+        if (!$userData) {
+            $data = [
+                'status' => 422,
+                'message' => 'User info not found'
+            ];
+            return response()->json($data, 422);
+        }
+        $data = [
+            'status' => 200,
+            'data' => $userData
+        ];
+        return response()->json($data, 200);
+    }
+
+    /**
+     * Show the user's profile settings page.
+     */
+    public function getUserInfoBarIncomingOutgoing(Request $Request)
+    {
+        // get the data needed
+        $name = $_GET['name'] ?? '';
+        $incoming_data_table = incoming_data_table::find($Request->user()->id)
+            ->select('amountofIncome', 'budgetMonthYear')
+            ->where('name', '=', $name)
+            ->get();
+        if (!$incoming_data_table) {
+            $data = [
+                'status' => 422,
+                'message' => 'User info for bar chart not found'
+            ];
+            return response()->json($data, 422);
+        }
+        $outgoing_data_table = outgoing_data_table::find($Request->user()->id)
+            ->select('amountofOutgoing', 'budgetMonthYear')
+            ->where('name', '=', $name)
+            ->get();
+        if (!$outgoing_data_table) {
+            $data = [
+                'status' => 422,
+                'message' => 'User info for bar chart not found'
+            ];
+            return response()->json($data, 422);
+        }
+        $nameArrayincoming = [];
+        $valuesArrayincoming = [];
+        $nameArrayoutgoing = [];
+        $valuesArrayoutgoing = [];
+        $returndata = [];
+        // change months from number to char
+        foreach ($incoming_data_table as $row) {
+            $dateArray = explode('/', $row['budgetMonthYear']);
+            $dateArray[0] = date('F', mktime(0, 0, 0, $dateArray[0], 10));
+            $row['budgetMonthYear'] = implode('/', $dateArray);
+            if (!in_array($row['budgetMonthYear'], $nameArrayincoming)) {
+                $nameArrayincoming[] = $row['budgetMonthYear'];
+                $valuesArrayincoming[$row['budgetMonthYear']] = 0;
+            }
+            $valuesArrayincoming[$row['budgetMonthYear']] += $row['amountofIncome'];
+        }
+        foreach ($outgoing_data_table as $row) {
+            $dateArray = explode('/', $row['budgetMonthYear']);
+            $dateArray[0] = date('F', mktime(0, 0, 0, $dateArray[0], 10));
+            $row['budgetMonthYear'] = implode('/', $dateArray);
+            if (!in_array($row['budgetMonthYear'], $nameArrayoutgoing)) {
+                $nameArrayoutgoing[] = $row['budgetMonthYear'];
+                $valuesArrayoutgoing[$row['budgetMonthYear']] = 0;
+            }
+            $valuesArrayoutgoing[$row['budgetMonthYear']] += $row['amountofOutgoing'];
+        }
+        // create arrays
+        foreach ($nameArrayincoming as $row) {
+            $returndata[] = [
+                'name' => $row,
+                'Incoming' => 0,
+                'Outgoing' => 0,
+            ];
+        }
+        // add values to arrays
+        foreach ($returndata as $row) {
+            foreach ($valuesArrayincoming as $key => $value) {
+                if ($row['name'] == $key) {
+                    $row['Incoming'] = $value;
+                    $returndata2[] = $row;
+                }
+            }
+        }
+        foreach ($returndata2 as $row) {
+            foreach ($valuesArrayoutgoing as $key => $value) {
+                if ($row['name'] == $key) {
+                    $row['Outgoing'] = $value;
+                    $finalreturndata[] = $row;
+                }
+            }
+        }
+        $data = [
+            'status' => 200,
+            'data' => $finalreturndata,
+        ];
+        return response()->json($data, 200);
+    }
+
+    /**
+     * Show the user's profile settings page.
+     */
+    public function getUserInfoLineIncomingOutgoing(Request $Request)
+    {
+        // get the data needed
+        $name = $_GET['name'] ?? '';
+        $incoming_data_table = incoming_data_table::find($Request->user()->id)
+            ->select('amountofIncome', 'budgetMonthYear')
+            ->where('name', '=', $name)
+            ->get();
+        if (!$incoming_data_table) {
+            $data = [
+                'status' => 422,
+                'message' => 'User info for bar chart not found'
+            ];
+            return response()->json($data, 422);
+        }
+        $outgoing_data_table = outgoing_data_table::find($Request->user()->id)
+            ->select('amountofOutgoing', 'budgetMonthYear')
+            ->where('name', '=', $name)
+            ->get();
+        if (!$outgoing_data_table) {
+            $data = [
+                'status' => 422,
+                'message' => 'User info for bar chart not found'
+            ];
+            return response()->json($data, 422);
+        }
+        $nameArrayincoming = [];
+        $valuesArrayincoming = [];
+        $nameArrayoutgoing = [];
+        $valuesArrayoutgoing = [];
+        $returndata = [];
+        // change months from number to char
+        foreach ($incoming_data_table as $row) {
+            $dateArray = explode('/', $row['budgetMonthYear']);
+            $dateArray[0] = date('F', mktime(0, 0, 0, $dateArray[0], 10));
+            $row['budgetMonthYear'] = implode('/', $dateArray);
+            if (!in_array($row['budgetMonthYear'], $nameArrayincoming)) {
+                $nameArrayincoming[] = $row['budgetMonthYear'];
+                $valuesArrayincoming[$row['budgetMonthYear']] = 0;
+            }
+            $valuesArrayincoming[$row['budgetMonthYear']] += $row['amountofIncome'];
+        }
+        foreach ($outgoing_data_table as $row) {
+            $dateArray = explode('/', $row['budgetMonthYear']);
+            $dateArray[0] = date('F', mktime(0, 0, 0, $dateArray[0], 10));
+            $row['budgetMonthYear'] = implode('/', $dateArray);
+            if (!in_array($row['budgetMonthYear'], $nameArrayoutgoing)) {
+                $nameArrayoutgoing[] = $row['budgetMonthYear'];
+                $valuesArrayoutgoing[$row['budgetMonthYear']] = 0;
+            }
+            $valuesArrayoutgoing[$row['budgetMonthYear']] += $row['amountofOutgoing'];
+        }
+        // create arrays
+        foreach ($nameArrayincoming as $row) {
+            $returndata[] = [
+                'date' => $row,
+                'Incoming' => 0,
+                'Outgoing' => 0,
+            ];
+        }
+        // add values to arrays
+        foreach ($returndata as $row) {
+            foreach ($valuesArrayincoming as $key => $value) {
+                if ($row['date'] == $key) {
+                    $row['Incoming'] = $value;
+                    $returndata2[] = $row;
+                }
+            }
+        }
+        foreach ($returndata2 as $row) {
+            foreach ($valuesArrayoutgoing as $key => $value) {
+                if ($row['date'] == $key) {
+                    $row['Outgoing'] = $value;
+                    $finalreturndata[] = $row;
+                }
+            }
+        }
+        $data = [
+            'status' => 200,
+            'data' => $finalreturndata,
+        ];
+        return response()->json($data, 200);
+    }
+
+    /**
+     * Show the user's profile settings page.
+     */
+    public function getAvailableBudgetDates(Request $Request)
+    {
+        $NameBudgetMonthYear = incoming_data_table::find($Request->user()->id)
+            ->select('name', 'budgetMonthYear')
+            ->distinct()
+            ->get();
+        if (!$NameBudgetMonthYear) {
+            $data = [
+                'status' => 422,
+                'message' => 'budget name not found'
+            ];
+            return response()->json($data, 422);
+        }
+        $data = [
+            'status' => 200,
+            'data' => $NameBudgetMonthYear
+        ];
+        return response()->json($data, 200);
+    }
+
+    /**
+     * Show the user's profile settings page.
+     */
+    public function getUserMonthlyDetailsDonutIncoming(Request $Request)
+    {
+        // get the data needed
+        $date = $_GET['date'] ?? '';
+        $name = $_GET['name'] ?? '';
+        $incoming_data_table = incoming_data_table::find($Request->user()->id)
+            ->where('name', '=', $name)
+            ->where('budgetMonthYear', '=', $date)
+            ->get();
+        if (!$incoming_data_table) {
+            $data = [
+                'status' => 422,
+                'message' => 'User info for bar chart not found'
+            ];
+            return response()->json($data, 422);
+        }
+        $outgoing_data_table = outgoing_data_table::find($Request->user()->id)
+            ->where('name', '=', $name)
+            ->where('budgetMonthYear', '=', $date)
+            ->get();
+        if (!$outgoing_data_table) {
+            $data = [
+                'status' => 422,
+                'message' => 'User info for bar chart not found'
+            ];
+            return response()->json($data, 422);
+        }
+        $data = [
+            'status' => 200,
+            'incoming_data_table' => $incoming_data_table,
+            'outgoing_data_table' => $outgoing_data_table,
+        ];
+        return response()->json($data, 200);
+    }
+
+    /**
+     * Summary of getUserBillsDueThisWeek
+     * @param Request $Request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getUserBillsDueThisWeek(Request $Request)
+    {
+        // get the data needed
+        $date = $_GET['date'] ?? '';
+        $name = $_GET['name'] ?? '';
+        $filteredBills = [];
+        $outgoing_data_table = outgoing_data_table::find($Request->user()->id)
+            ->where('name', '=', $name)
+            ->where('budgetMonthYear', '=', $date)
+            ->get();
+        if (!$outgoing_data_table) {
+            $data = [
+                'status' => 422,
+                'message' => 'User info for Bills Due This Week not found'
+            ];
+            return response()->json($data, 422);
+        }
+        $weekRange = $this->rangeWeek(date("Y-m-d"));
+        foreach ($outgoing_data_table as $bill) {
+            $start = strtotime($weekRange['start']);
+            $end = strtotime($weekRange['end']);
+            $dueDate = strtotime($bill->dueDate);
+            if ($dueDate > $start && $dueDate < $end) {
+                $filteredBills[] = $bill;
+            }
+        }
+        $data = [
+            'status' => 200,
+            'data' => $filteredBills,
+        ];
+        return response()->json($data, 200);
+    }
+}
