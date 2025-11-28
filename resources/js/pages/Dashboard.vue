@@ -44,29 +44,25 @@
     const dataAvailableBudgetDates = ref<any[]>([])
     const dataNames = ref<any[]>([])
     const dataDates = ref<any[]>([])
+    const fetchedData = ref<any[]>([])
 
     async function fetchAvailableBudgetNamesAndDates() {
         loading.value = true
         error.value = null
-        let fetchedData: any[] = []
         try {
             const response = await axios.get('getAvailableBudgetDates')
-            fetchedData = response.data.data ?? []
+            fetchedData.value = response.data.data ?? []
         } catch (err: unknown) {
             error.value = err instanceof Error ? err.message : String(err)
         } finally {
             loading.value = false
         }
-        for(let x = 0; x < fetchedData.length; x++){
-            if(!dataAvailableBudgetNames.value.includes(fetchedData[x]['name'])){
-                dataAvailableBudgetNames.value.push(fetchedData[x]['name'])
-            }
-            if(!dataAvailableBudgetDates.value.includes(fetchedData[x]['budgetMonthYear'])){
-                dataAvailableBudgetDates.value.push(fetchedData[x]['budgetMonthYear'])
+        for(let x = 0; x < fetchedData.value.length; x++){
+            if(!dataAvailableBudgetNames.value.includes(fetchedData.value[x]['name'])){
+                dataAvailableBudgetNames.value.push(fetchedData.value[x]['name'])
             }
         }
         dataNames.value = [...dataAvailableBudgetNames.value];
-        dataDates.value = [...dataAvailableBudgetDates.value];
     }
   
     async function fetchDonutDataIncoming(date: string) {
@@ -108,14 +104,27 @@
     function getNewData(event: any) {
         fetchDonutDataIncoming(event.target.innerText);
         fetchDonutDataOutgoing(event.target.innerText);
-        fetchDataMonthlyDetailsIncomingOutgoing(event.target.innerText, dataNames.value[0]);
-        fetchDataBillsDueThisWeek(event.target.innerText, dataNames.value[0]);
+        const dataAvailableBudgetDatesDropdown = document.getElementById("dataAvailableBudgetNamesTrigger")?.innerText ?? '';
+        fetchDataMonthlyDetailsIncomingOutgoing(event.target.innerText, dataAvailableBudgetDatesDropdown);
+        fetchDataBillsDueThisWeek(event.target.innerText, dataAvailableBudgetDatesDropdown);
     }
 
     function setDatesAvailable(event: any) {
-        const dataAvailableBudgetDates = document.getElementById("showDataAvailableBudgetDates");
-        if (!dataAvailableBudgetDates) return;
-        dataAvailableBudgetDates.style.display = "block";
+        dataAvailableBudgetDates.value = [];
+        for(let x = 0; x < fetchedData.value.length; x++){
+            if(fetchedData.value[x]['name'] === event.target.innerText){
+                dataAvailableBudgetDates.value.push(fetchedData.value[x]['budgetMonthYear'])
+            }
+        }
+        dataDates.value = [...dataAvailableBudgetDates.value];
+        const dataAvailableBudgetDatesDropdown = document.getElementById("showDataAvailableBudgetDates");
+        if (!dataAvailableBudgetDatesDropdown) return;
+        dataAvailableBudgetDatesDropdown.style.display = "block";
+        dataDataBillsDueThisWeek.value = [];
+        dataMonthlyDetailsIncoming.value = [];
+        dataMonthlyDetailsOutgoing.value = [];
+        dataDonutIncoming.value = [];
+        dataDonutOutgoing.value = [];
         fetchBarDataIncomingOutgoing(event.target.innerText);
         fetchLineDataIncomingOutgoing(event.target.innerText);
     }
@@ -187,8 +196,8 @@
         } finally {
             loading.value = false
         }
-        // console.log(dataMonthlyDetailsIncoming.value)
-        // console.log(dataMonthlyDetailsOutgoing.value)
+        console.log(dataMonthlyDetailsIncoming.value)
+        console.log(dataMonthlyDetailsOutgoing.value)
     }
 
     const dataDataBillsDueThisWeek = ref<any[]>([])
@@ -214,10 +223,6 @@
     /** functions loaded when the page loads */
     onMounted(async () => {
         fetchAvailableBudgetNamesAndDates();
-        fetchDonutDataIncoming('');
-        fetchDonutDataOutgoing('');
-        fetchBarDataIncomingOutgoing('');
-        fetchLineDataIncomingOutgoing('');
     })
 </script>
 

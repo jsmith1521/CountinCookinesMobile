@@ -29,7 +29,7 @@
     import VueDatePicker from '@vuepic/vue-datepicker';
     import '@vuepic/vue-datepicker/dist/main.css';
 
-    const typeOfOutgoingObject = {'Job': 'job', 'Child Support': 'childsupport', 'Alimony': 'alimony', 'Business': 'business'};
+    const typeOfOutgoingObject = {'Rent': 'rent', 'Utilities': 'utilities', 'Groceries': 'groceries', 'Transportation': 'transportation'}
     const frequencyofOutgoingObject = {'Weekly': 'Weekly', 'Bi-Weekly': 'biweekly', 'Monthly': 'monthly', 'Yearly': 'yearly'};
     const DueDate = ref();
     const DatePaid = ref();
@@ -47,7 +47,7 @@
 
     function saveOutgoingInfo(post: any){
         const data = [];
-        let row = post.target;
+        const row = post.target;
         data.push({
             key: 'budgetMonthYear',
             value: budgetDate,
@@ -193,7 +193,7 @@
                 <div class="w-[500px]">
                     Outgoing page. Add all your outging bills here. Enter the name, select the category, enter the amount. you can all as many outgoing base entries as you want/need.
                 </div>
-                <table id="outgoingTable" class="outgoingTable">
+                <Table id="outgoingTable" class="outgoingTable">
                     <TableHeader>
                         Selected date is {{budgetDate}} the Name of the budget is {{ NameofBudget }}
                     </TableHeader>

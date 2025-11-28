@@ -8,13 +8,13 @@
         SelectTrigger,
         SelectValue,
     } from "@/components/ui/select"
-    import {
-        TableBody,
-        TableCell,
-        TableHead,
-        TableHeader,
-        TableRow,
-    } from '@/components/ui/table';
+    import TableBody from '@/components/ui/table/TableBody.vue';
+    import Table from '@/components/ui/table/Table.vue';
+    import TableHeader from '@/components/ui/table/TableHeader.vue';
+    import TableHead from '@/components/ui/table/TableHead.vue';
+    import TableRow from '@/components/ui/table/TableRow.vue';
+    import TableCell from '@/components/ui/table/TableCell.vue';
+    import TableFooter from '@/components/ui/table/TableFooter.vue';
     import { Input } from '@/components/ui/input';
     import { Label } from '@/components/ui/label';
     import InputError from '@/components/InputError.vue';
@@ -22,7 +22,7 @@
     import dataTableRow from "@/components/DataTable/data-table-row-incoming.vue";
     import { h } from "vue";
     import { createColumnHelper } from '@tanstack/vue-table';
-    const columnHelper = createColumnHelper<any>();
+
     const props = defineProps<{
         budgetDate: string;
         budgetName?: string;
@@ -184,7 +184,7 @@
     <div class="w-[500px]">
             Income page. Add all your incomes here. Enter the name, select the category, enter the amount. you can all as many income base entries as you want/need.
         </div>
-        <table id="incomeTable" class="incomeTable">
+        <Table id="incomeTable" class="incomeTable">
             <TableHeader>
               Selected date is {{ props.budgetDate }}
               Name of the Budget is {{ props.budgetName }}

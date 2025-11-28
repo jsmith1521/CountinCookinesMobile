@@ -48,7 +48,7 @@
         const data = [];
         let budgetDate = '';
         let NameofBudget = '';
-        let row = post.target;
+        const row = post.target;
         for (let x = 0; x < row.length; x++){
             if (row[x].nodeName == "INPUT" || row[x].nodeName == "SELECT" ){
                 if(row[x].name == 'MonthPicker'){
@@ -188,7 +188,7 @@
                 <div class="w-[500px]">
                     Income page. Add all your incomes here. Enter the name, select the category, enter the amount. you can all as many income base entries as you want/need.
                 </div>
-                <table id="incomeTable" class="incomeTable">
+                <Table id="incomeTable" class="incomeTable">
                     <TableHeader>
                         Selected date is 
                         <VueDatePicker 

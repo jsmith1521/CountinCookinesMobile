@@ -8,13 +8,13 @@
         SelectTrigger,
         SelectValue,
     } from "@/components/ui/select"
-    import {
-        TableBody,
-        TableCell,
-        TableHead,
-        TableHeader,
-        TableRow,
-    } from '@/components/ui/table';
+    import TableBody from '@/components/ui/table/TableBody.vue';
+    import Table from '@/components/ui/table/Table.vue';
+    import TableHeader from '@/components/ui/table/TableHeader.vue';
+    import TableHead from '@/components/ui/table/TableHead.vue';
+    import TableRow from '@/components/ui/table/TableRow.vue';
+    import TableCell from '@/components/ui/table/TableCell.vue';
+    import TableFooter from '@/components/ui/table/TableFooter.vue';
     import { Input } from '@/components/ui/input';
     import { Label } from '@/components/ui/label';
     import InputError from '@/components/InputError.vue';
@@ -175,7 +175,7 @@
     <div class="w-[500px]">
             Outgoing page. Add all your incomes here. Enter the name, select the category, enter the amount. you can all as many Outgoing base entries as you want/need.
         </div>
-        <table id="outgoingTable" class="outgoingTable">
+        <Table id="outgoingTable" class="outgoingTable">
             <TableHeader>
               Selected date is {{ props.budgetDate }}
               Name of the Budget is {{ props.budgetName }}
