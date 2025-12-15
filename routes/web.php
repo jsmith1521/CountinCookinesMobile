@@ -32,6 +32,18 @@ Route::match(['get', 'post'], 'reviewandsave', function () {
     return Inertia::render('ReviewAndSave');
 })->middleware(['auth', 'verified'])->name('reviewandsave');
 
+Route::delete('deleteRow', [SubmitController::class, 'deleteRow'])
+    ->middleware(middleware: ['auth', 'verified'])
+    ->name('deleteRow');
+
+Route::post('saveProfileImage', [SubmitController::class, 'saveProfileImage'])
+    ->middleware(middleware: ['auth', 'verified'])
+    ->name('saveProfileImage');
+
+Route::post('deleteProfileImage', [SubmitController::class, 'deleteProfileImage'])
+    ->middleware(middleware: ['auth', 'verified'])
+    ->name('deleteProfileImage');
+
 Route::post('saveIncomeInfo', [SubmitController::class, 'saveIncomeInfo'])
     ->middleware(middleware: ['auth', 'verified'])
     ->name('saveIncomeInfo');
@@ -68,12 +80,16 @@ Route::get('getUserInfoLineIncomingOutgoing', [GetUserInfoController::class, 'ge
     ->middleware(['auth', 'verified'])
     ->name('getUserInfoLineIncomingOutgoing');
 
-Route::get('getUserMonthlyDetailsDonutIncoming', [GetUserInfoController::class, 'getUserMonthlyDetailsDonutIncoming'])
-    ->middleware(middleware: ['auth', 'verified'])
-    ->name('getUserMonthlyDetailsDonutIncoming');
-
 Route::get('getUserBillsDueThisWeek', [GetUserInfoController::class, 'getUserBillsDueThisWeek'])
     ->middleware(middleware: ['auth', 'verified'])
     ->name('getUserBillsDueThisWeek');
+
+Route::get('getUserMonthlyDetailsIncoming', [GetUserInfoController::class, 'getUserMonthlyDetailsIncoming'])
+    ->middleware(middleware: ['auth', 'verified'])
+    ->name('getUserMonthlyDetailsIncoming');
+
+Route::get('getUserMonthlyDetailsOutgoing', [GetUserInfoController::class, 'getUserMonthlyDetailsOutgoing'])
+    ->middleware(middleware: ['auth', 'verified'])
+    ->name('getUserMonthlyDetailsOutgoing');
 
 require __DIR__ . '/settings.php';

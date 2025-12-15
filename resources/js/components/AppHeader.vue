@@ -72,8 +72,13 @@ const mainNavItems: NavItem[] = [
         title: 'Create New Budget',
         href: newbudgetincoming(),
         icon: PlusIcon,
+        onclick: () => {
+            window.location.assign("/newbudgetincoming");
+        },
     },
 ];
+
+const imgUrl = new URL('/public/assets/profile_pictures/' + auth.value?.user?.profile_picture  , import.meta.url).href
 
 const rightNavItems: NavItem[] = [];
 </script>
@@ -104,6 +109,7 @@ const rightNavItems: NavItem[] = [];
                                         :href="item.href"
                                         class="flex items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent"
                                         :class="activeItemStyles(item.href)"
+                                        @click="item.onclick"
                                     >
                                         <component
                                             v-if="item.icon"
@@ -157,6 +163,7 @@ const rightNavItems: NavItem[] = [];
                                         'h-9 cursor-pointer px-3',
                                     ]"
                                     :href="item.href"
+                                    @click="item.onclick"
                                 >
                                     <component
                                         v-if="item.icon"
@@ -176,6 +183,7 @@ const rightNavItems: NavItem[] = [];
 
                 <div class="ml-auto flex items-center space-x-2">
                     <div class="relative flex items-center space-x-1">
+                        <!-- Search bar in nav headeer feature
                         <Button
                             variant="ghost"
                             size="icon"
@@ -184,9 +192,9 @@ const rightNavItems: NavItem[] = [];
                             <Search
                                 class="size-5 opacity-80 group-hover:opacity-100"
                             />
-                        </Button>
+                        </Button> -->
 
-                        <div class="hidden space-x-1 lg:flex">
+                        <!-- <div class="hidden space-x-1 lg:flex">
                             <template
                                 v-for="item in rightNavItems"
                                 :key="item.title"
@@ -221,7 +229,7 @@ const rightNavItems: NavItem[] = [];
                                     </Tooltip>
                                 </TooltipProvider>
                             </template>
-                        </div>
+                        </div> -->
                     </div>
 
                     <DropdownMenu>
@@ -231,20 +239,12 @@ const rightNavItems: NavItem[] = [];
                                 size="icon"
                                 class="relative size-10 w-auto rounded-full p-1 focus-within:ring-2 focus-within:ring-primary"
                             >
-                                <Avatar
-                                    class="size-8 overflow-hidden rounded-full"
-                                >
-                                    <AvatarImage
-                                        v-if="auth.user.avatar"
-                                        :src="auth.user.avatar"
-                                        :alt="auth.user.name"
-                                    />
-                                    <AvatarFallback
-                                        class="rounded-lg bg-neutral-200 font-semibold text-black dark:bg-neutral-700 dark:text-white"
-                                    >
-                                        {{ getInitials(auth.user?.name) }} <!-- change to add an image to profile -->
-                                    </AvatarFallback>
-                                </Avatar>
+                                <img 
+                                    :id = "'user-avatar'"
+                                    :src="imgUrl" 
+                                    :alt="getInitials(auth.user?.name)" 
+                                    class="relative size-10 w-auto rounded-full p-1 focus-within:ring-2 focus-within:ring-primary"
+                                />
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" class="w-56">

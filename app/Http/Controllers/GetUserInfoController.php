@@ -4,25 +4,21 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
-use App\Models\incoming_data_table;
-use App\Models\outgoing_data_table;
-use DateTime;
 
 class GetUserInfoController extends Controller
 {
-    private function getCurrentMonthYearForQuery()
+    public function getCurrentMonthYearForQuery()
     {
         return date('n') . "/" . date('Y');
     }
 
-    private function rangeWeek($datestr)
+    public function rangeWeek($datestr)
     {
         date_default_timezone_set(date_default_timezone_get());
         $dt = strtotime($datestr);
         return array(
-            "start" => date('N', $dt) == 1 ? date('m/d/Y', $dt) : date('m/d/Y', strtotime('last monday', $dt)),
-            "end" => date('N', $dt) == 7 ? date('m/d/Y', $dt) : date('m/d/Y', strtotime('next sunday', $dt))
+            "start" => date('N', $dt) == 1 ? date('Y-m-d', $dt) : date('Y-m-d', strtotime('last monday', $dt)),
+            "end" => date('N', $dt) == 7 ? date('Y-m-d', $dt) : date('Y-m-d', strtotime('next sunday', $dt))
         );
     }
 
@@ -32,12 +28,14 @@ class GetUserInfoController extends Controller
     public function getUserInfoDonutIncoming(Request $Request)
     {
         $date = $_GET['date'] ?? $this->getCurrentMonthYearForQuery();
+        $name = $_GET['name'] ?? '';
         $userData = DB::table('incoming_data_table')
             ->select(
                 DB::raw('nameofIncome as name, cast(amountofIncome as INTEGER) as total')
             )
             ->where('user_id', '=', $Request->user()->id)
             ->where('budgetMonthYear', '=', $date)
+            ->where('name', '=', $name)
             ->get();
         if (!$userData) {
             $data = [
@@ -59,12 +57,14 @@ class GetUserInfoController extends Controller
     public function getUserInfoDonutOutgoing(Request $Request)
     {
         $date = $_GET['date'] ?? $this->getCurrentMonthYearForQuery();
+        $name = $_GET['name'] ?? '';
         $userData = DB::table('outgoing_data_table')
             ->select(
                 DB::raw('nameofOutgoing as name, cast(amountofOutgoing as INTEGER) as total')
             )
             ->where('user_id', '=', $Request->user()->id)
             ->where('budgetMonthYear', '=', $date)
+            ->where('name', '=', $name)
             ->get();
         if (!$userData) {
             $data = [
@@ -87,8 +87,9 @@ class GetUserInfoController extends Controller
     {
         // get the data needed
         $name = $_GET['name'] ?? '';
-        $incoming_data_table = incoming_data_table::find($Request->user()->id)
+        $incoming_data_table = DB::table('incoming_data_table')
             ->select('amountofIncome', 'budgetMonthYear')
+            ->where('user_id', '=', $Request->user()->id)
             ->where('name', '=', $name)
             ->get();
         if (!$incoming_data_table) {
@@ -98,8 +99,9 @@ class GetUserInfoController extends Controller
             ];
             return response()->json($data, 422);
         }
-        $outgoing_data_table = outgoing_data_table::find($Request->user()->id)
+        $outgoing_data_table = DB::table('outgoing_data_table')
             ->select('amountofOutgoing', 'budgetMonthYear')
+            ->where('user_id', '=', $Request->user()->id)
             ->where('name', '=', $name)
             ->get();
         if (!$outgoing_data_table) {
@@ -116,24 +118,24 @@ class GetUserInfoController extends Controller
         $returndata = [];
         // change months from number to char
         foreach ($incoming_data_table as $row) {
-            $dateArray = explode('/', $row['budgetMonthYear']);
+            $dateArray = explode('/', $row->budgetMonthYear);
             $dateArray[0] = date('F', mktime(0, 0, 0, $dateArray[0], 10));
-            $row['budgetMonthYear'] = implode('/', $dateArray);
-            if (!in_array($row['budgetMonthYear'], $nameArrayincoming)) {
-                $nameArrayincoming[] = $row['budgetMonthYear'];
-                $valuesArrayincoming[$row['budgetMonthYear']] = 0;
+            $row->budgetMonthYear = implode('/', $dateArray);
+            if (!in_array($row->budgetMonthYear, $nameArrayincoming)) {
+                $nameArrayincoming[] = $row->budgetMonthYear;
+                $valuesArrayincoming[$row->budgetMonthYear] = 0;
             }
-            $valuesArrayincoming[$row['budgetMonthYear']] += $row['amountofIncome'];
+            $valuesArrayincoming[$row->budgetMonthYear] += $row->amountofIncome;
         }
         foreach ($outgoing_data_table as $row) {
-            $dateArray = explode('/', $row['budgetMonthYear']);
+            $dateArray = explode('/', $row->budgetMonthYear);
             $dateArray[0] = date('F', mktime(0, 0, 0, $dateArray[0], 10));
-            $row['budgetMonthYear'] = implode('/', $dateArray);
-            if (!in_array($row['budgetMonthYear'], $nameArrayoutgoing)) {
-                $nameArrayoutgoing[] = $row['budgetMonthYear'];
-                $valuesArrayoutgoing[$row['budgetMonthYear']] = 0;
+            $row->budgetMonthYear = implode('/', $dateArray);
+            if (!in_array($row->budgetMonthYear, $nameArrayoutgoing)) {
+                $nameArrayoutgoing[] = $row->budgetMonthYear;
+                $valuesArrayoutgoing[$row->budgetMonthYear] = 0;
             }
-            $valuesArrayoutgoing[$row['budgetMonthYear']] += $row['amountofOutgoing'];
+            $valuesArrayoutgoing[$row->budgetMonthYear] += $row->amountofOutgoing;
         }
         // create arrays
         foreach ($nameArrayincoming as $row) {
@@ -174,8 +176,9 @@ class GetUserInfoController extends Controller
     {
         // get the data needed
         $name = $_GET['name'] ?? '';
-        $incoming_data_table = incoming_data_table::find($Request->user()->id)
+        $incoming_data_table = DB::table('incoming_data_table')
             ->select('amountofIncome', 'budgetMonthYear')
+            ->where('user_id', '=', $Request->user()->id)
             ->where('name', '=', $name)
             ->get();
         if (!$incoming_data_table) {
@@ -185,8 +188,9 @@ class GetUserInfoController extends Controller
             ];
             return response()->json($data, 422);
         }
-        $outgoing_data_table = outgoing_data_table::find($Request->user()->id)
+        $outgoing_data_table = DB::table('outgoing_data_table')
             ->select('amountofOutgoing', 'budgetMonthYear')
+            ->where('user_id', '=', $Request->user()->id)
             ->where('name', '=', $name)
             ->get();
         if (!$outgoing_data_table) {
@@ -203,24 +207,24 @@ class GetUserInfoController extends Controller
         $returndata = [];
         // change months from number to char
         foreach ($incoming_data_table as $row) {
-            $dateArray = explode('/', $row['budgetMonthYear']);
+            $dateArray = explode('/', $row->budgetMonthYear);
             $dateArray[0] = date('F', mktime(0, 0, 0, $dateArray[0], 10));
-            $row['budgetMonthYear'] = implode('/', $dateArray);
-            if (!in_array($row['budgetMonthYear'], $nameArrayincoming)) {
-                $nameArrayincoming[] = $row['budgetMonthYear'];
-                $valuesArrayincoming[$row['budgetMonthYear']] = 0;
+            $row->budgetMonthYear = implode('/', $dateArray);
+            if (!in_array($row->budgetMonthYear, $nameArrayincoming)) {
+                $nameArrayincoming[] = $row->budgetMonthYear;
+                $valuesArrayincoming[$row->budgetMonthYear] = 0;
             }
-            $valuesArrayincoming[$row['budgetMonthYear']] += $row['amountofIncome'];
+            $valuesArrayincoming[$row->budgetMonthYear] += $row->amountofIncome;
         }
         foreach ($outgoing_data_table as $row) {
-            $dateArray = explode('/', $row['budgetMonthYear']);
+            $dateArray = explode('/', $row->budgetMonthYear);
             $dateArray[0] = date('F', mktime(0, 0, 0, $dateArray[0], 10));
-            $row['budgetMonthYear'] = implode('/', $dateArray);
-            if (!in_array($row['budgetMonthYear'], $nameArrayoutgoing)) {
-                $nameArrayoutgoing[] = $row['budgetMonthYear'];
-                $valuesArrayoutgoing[$row['budgetMonthYear']] = 0;
+            $row->budgetMonthYear = implode('/', $dateArray);
+            if (!in_array($row->budgetMonthYear, $nameArrayoutgoing)) {
+                $nameArrayoutgoing[] = $row->budgetMonthYear;
+                $valuesArrayoutgoing[$row->budgetMonthYear] = 0;
             }
-            $valuesArrayoutgoing[$row['budgetMonthYear']] += $row['amountofOutgoing'];
+            $valuesArrayoutgoing[$row->budgetMonthYear] += $row->amountofOutgoing;
         }
         // create arrays
         foreach ($nameArrayincoming as $row) {
@@ -259,8 +263,9 @@ class GetUserInfoController extends Controller
      */
     public function getAvailableBudgetDates(Request $Request)
     {
-        $NameBudgetMonthYear = incoming_data_table::find($Request->user()->id)
+        $NameBudgetMonthYear = DB::table('incoming_data_table')
             ->select('name', 'budgetMonthYear')
+            ->where('user_id', '=', $Request->user()->id)
             ->distinct()
             ->get();
         if (!$NameBudgetMonthYear) {
@@ -280,12 +285,12 @@ class GetUserInfoController extends Controller
     /**
      * Show the user's profile settings page.
      */
-    public function getUserMonthlyDetailsDonutIncoming(Request $Request)
+    public function getUserMonthlyDetailsIncoming(Request $Request)
     {
-        // get the data needed
         $date = $_GET['date'] ?? '';
         $name = $_GET['name'] ?? '';
-        $incoming_data_table = incoming_data_table::find($Request->user()->id)
+        $incoming_data_table = DB::table('incoming_data_table')
+            ->where('user_id', '=', $Request->user()->id)
             ->where('name', '=', $name)
             ->where('budgetMonthYear', '=', $date)
             ->get();
@@ -296,7 +301,22 @@ class GetUserInfoController extends Controller
             ];
             return response()->json($data, 422);
         }
-        $outgoing_data_table = outgoing_data_table::find($Request->user()->id)
+        $data = [
+            'status' => 200,
+            'incoming_data_table' => $incoming_data_table,
+        ];
+        return response()->json($data, 200);
+    }
+
+    /**
+     * Show the user's profile settings page.
+     */
+    public function getUserMonthlyDetailsOutgoing(Request $Request)
+    {
+        $date = $_GET['date'] ?? '';
+        $name = $_GET['name'] ?? '';
+        $outgoing_data_table = DB::table('outgoing_data_table')
+            ->where('user_id', '=', $Request->user()->id)
             ->where('name', '=', $name)
             ->where('budgetMonthYear', '=', $date)
             ->get();
@@ -309,12 +329,10 @@ class GetUserInfoController extends Controller
         }
         $data = [
             'status' => 200,
-            'incoming_data_table' => $incoming_data_table,
             'outgoing_data_table' => $outgoing_data_table,
         ];
         return response()->json($data, 200);
     }
-
     /**
      * Summary of getUserBillsDueThisWeek
      * @param Request $Request
@@ -326,7 +344,8 @@ class GetUserInfoController extends Controller
         $date = $_GET['date'] ?? '';
         $name = $_GET['name'] ?? '';
         $filteredBills = [];
-        $outgoing_data_table = outgoing_data_table::find($Request->user()->id)
+        $outgoing_data_table = DB::table('outgoing_data_table')
+            ->where('user_id', '=', $Request->user()->id)
             ->where('name', '=', $name)
             ->where('budgetMonthYear', '=', $date)
             ->get();

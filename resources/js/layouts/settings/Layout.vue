@@ -67,6 +67,11 @@ const currentPath = typeof window !== undefined ? window.location.pathname : '';
                     <slot />
                 </section>
             </div>
+            <div class="flex-1 md:max-w-2xl">
+                <section class="max-w-xl space-y-12">
+                    <slot name="profileImageSection" />
+                </section>
+            </div>
         </div>
     </div>
 </template>

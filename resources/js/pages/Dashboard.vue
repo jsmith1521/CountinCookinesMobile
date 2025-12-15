@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="TData, TValue">
-    import { ref, onMounted, computed, inject  } from 'vue';
+    import { ref, onMounted, computed  } from 'vue';
     import AppLayout from '@/layouts/AppLayout.vue';
     import { dashboard } from '@/routes';
     import { type BreadcrumbItem } from '@/types';
@@ -12,23 +12,15 @@
     import { columnsIncoming } from '@/components/DataTable/columnsIncoming'
     import { columnsOutgoing } from '@/components/DataTable/columnsOutgoing'
     import DataTable from '@/components/DataTable/data-table.vue'
-    import { Button } from '@/components/ui/button'
-    import { Input } from '@/components/ui/input'
-    import {
-        Select,
-        SelectContent,
-        SelectGroup,
-        SelectItem,
-        SelectLabel,
-        SelectTrigger,
-        SelectValue,
-    } from "@/components/ui/select"
+    import VueSelect from "vue3-select-component";
+    import "vue3-select-component/styles";
 
     /** Global Const */
     const loading = ref(false)
     const error = ref<string | null>(null)
-    // processing mirrors loading state for template usage (e.g. disabling buttons/showing loaders)
     const processing = computed(() => loading.value)
+    const selectedOptionDataAvailableBudgetDates = ref("");
+    const selectedOptionDataAvailableBudgetNames = ref("");
     const breadcrumbs: BreadcrumbItem[] = [
         {
             title: 'Dashboard',
@@ -46,6 +38,7 @@
     const dataDates = ref<any[]>([])
     const fetchedData = ref<any[]>([])
 
+    // add to utility file later
     async function fetchAvailableBudgetNamesAndDates() {
         loading.value = true
         error.value = null
@@ -65,13 +58,14 @@
         dataNames.value = [...dataAvailableBudgetNames.value];
     }
   
-    async function fetchDonutDataIncoming(date: string) {
+    async function fetchDonutDataIncoming(date: string, budgetName: string) {
         loading.value = true
         error.value = null
         try {
             const response = await axios.get('getUserInfoDonutIncoming', {
                 params: {
-                    date: date
+                    date: date,
+                    name: budgetName,
                 }
             })
             dataDonutIncoming.value = response.data.data ?? []
@@ -83,13 +77,14 @@
         // console.log(dataDonutIncoming.value)
     }
 
-    async function fetchDonutDataOutgoing(date: string) {
+    async function fetchDonutDataOutgoing(date: string, budgetName: string) {
         loading.value = true
         error.value = null
         try {
             const response = await axios.get('getUserInfoDonutOutgoing', {
                 params: {
-                    date: date
+                    date: date,
+                    name: budgetName
                 }
             })
             dataDonutOutgoing.value = response.data.data ?? []
@@ -101,18 +96,18 @@
         // console.log(dataDonutOutgoing.value)
     }
 
-    function getNewData(event: any) {
-        fetchDonutDataIncoming(event.target.innerText);
-        fetchDonutDataOutgoing(event.target.innerText);
-        const dataAvailableBudgetDatesDropdown = document.getElementById("dataAvailableBudgetNamesTrigger")?.innerText ?? '';
-        fetchDataMonthlyDetailsIncomingOutgoing(event.target.innerText, dataAvailableBudgetDatesDropdown);
-        fetchDataBillsDueThisWeek(event.target.innerText, dataAvailableBudgetDatesDropdown);
+    function getNewData(date: any) {
+        const dataAvailableBudgetDatesDropdown = document.getElementById("vue-select-dataAvailableBudgetNames-combobox")?.innerText ?? '';
+        fetchDonutDataIncoming(date, dataAvailableBudgetDatesDropdown);
+        fetchDonutDataOutgoing(date, dataAvailableBudgetDatesDropdown);
+        fetchDataMonthlyDetailsIncomingOutgoing(date, dataAvailableBudgetDatesDropdown);
+        fetchDataBillsDueThisWeek(date, dataAvailableBudgetDatesDropdown);
     }
 
-    function setDatesAvailable(event: any) {
+    function setDatesAvailable(value: any) {
         dataAvailableBudgetDates.value = [];
         for(let x = 0; x < fetchedData.value.length; x++){
-            if(fetchedData.value[x]['name'] === event.target.innerText){
+            if(fetchedData.value[x]['name'] === value && !dataAvailableBudgetDates.value.includes(fetchedData.value[x]['budgetMonthYear'])){
                 dataAvailableBudgetDates.value.push(fetchedData.value[x]['budgetMonthYear'])
             }
         }
@@ -125,8 +120,30 @@
         dataMonthlyDetailsOutgoing.value = [];
         dataDonutIncoming.value = [];
         dataDonutOutgoing.value = [];
-        fetchBarDataIncomingOutgoing(event.target.innerText);
-        fetchLineDataIncomingOutgoing(event.target.innerText);
+        fetchBarDataIncomingOutgoing(value);
+        fetchLineDataIncomingOutgoing(value);
+    }
+
+    function hideShowDataAvailableBudgetDates() {
+        const dataAvailableBudgetDatesDropdown = document.getElementById("showDataAvailableBudgetDates");
+        if (!dataAvailableBudgetDatesDropdown) return;
+        dataAvailableBudgetDatesDropdown.style.display = "none";
+        selectedOptionDataAvailableBudgetDates.value = "";
+        dataDataBillsDueThisWeek.value = [];
+        dataMonthlyDetailsIncoming.value = [];
+        dataMonthlyDetailsOutgoing.value = [];
+        dataDonutIncoming.value = [];
+        dataDonutOutgoing.value = [];
+        dataBarIncomingOutgoing.value = [];
+        dataLineIncomingOutgoing.value = [];
+    }
+
+    function hideDataAvailableBudgetData() {
+        dataDataBillsDueThisWeek.value = [];
+        dataMonthlyDetailsIncoming.value = [];
+        dataMonthlyDetailsOutgoing.value = [];
+        dataDonutIncoming.value = [];
+        dataDonutOutgoing.value = [];
     }
    
     /** Bar Chart */
@@ -183,14 +200,20 @@
         loading.value = true
         error.value = null
         try {
-            const response = await axios.get('getUserMonthlyDetailsDonutIncoming', {
+            const response1 = await axios.get('getUserMonthlyDetailsIncoming', {
                 params: {
                     date: date,
                     name: name,
                 }
             })
-            dataMonthlyDetailsIncoming.value = response.data.incoming_data_table ?? []
-            dataMonthlyDetailsOutgoing.value = response.data.outgoing_data_table ?? []
+            dataMonthlyDetailsIncoming.value = response1.data.incoming_data_table ?? []
+            const response2 = await axios.get('getUserMonthlyDetailsOutgoing', {
+                params: {
+                    date: date,
+                    name: name,
+                }
+            })
+            dataMonthlyDetailsOutgoing.value = response2.data.outgoing_data_table ?? []
         } catch (err: unknown) {
             error.value = err instanceof Error ? err.message : String(err)
         } finally {
@@ -238,37 +261,25 @@
                     class="relative aspect-video rounded-xl border border-sidebar-border/70 dark:border-sidebar-border"
                 >
                 <div>
-                <Select id="dataAvailableBudgetNames" name="dataAvailableBudgetNames">
-                    <SelectTrigger id="dataAvailableBudgetNamesTrigger" name="dataAvailableBudgetNamesTrigger">
-                        <SelectValue placeholder="Select a budget name" />
-                    </SelectTrigger>
-                    <SelectContent @click="setDatesAvailable">
-                        <SelectGroup>
-                            <SelectLabel>Select a budget name</SelectLabel>
-                            <SelectItem
-                                v-for="(value, key) in dataNames"
-                                :key="key"
-                                :value="value"
-                            >{{ value }}</SelectItem>
-                        </SelectGroup>
-                    </SelectContent>
-                </Select>
+                    <VueSelect
+                        uid="dataAvailableBudgetNames"
+                        v-model="selectedOptionDataAvailableBudgetNames"
+                        :options="dataNames.map(o => ({ label: o, value: o }))"
+                        placeholder="Select a budget name"
+                        @option-selected="(option) => setDatesAvailable(option.value)"
+                        @option-deselected="hideShowDataAvailableBudgetDates"
+                        class="custom-select"
+                    />
                 <div id="showDataAvailableBudgetDates" name="showDataAvailableBudgetDates" style="display: none;">
-                    <Select id="dataAvailableBudgetDates" name="dataAvailableBudgetDates">
-                        <SelectTrigger>
-                            <SelectValue placeholder="Select a budget date" />
-                        </SelectTrigger>
-                        <SelectContent @click="getNewData">
-                            <SelectGroup>
-                                <SelectLabel>Select a budget date</SelectLabel>
-                                <SelectItem
-                                    v-for="(value, key) in dataDates"
-                                    :key="key"
-                                    :value="value"
-                                >{{ value }}</SelectItem>
-                            </SelectGroup>
-                        </SelectContent>
-                    </Select>
+                    <VueSelect
+                        uid="dataAvailableBudgetDates"
+                        v-model="selectedOptionDataAvailableBudgetDates"
+                        :options="dataDates.map(o => ({ label: o, value: o }))"
+                        placeholder="Select a budget date"
+                        @option-selected="(option) => getNewData(option.value)"
+                        @option-deselected="hideDataAvailableBudgetData"
+                        class="custom-select"
+                    />
                 </div>
             </div>
                 <div>
@@ -300,7 +311,7 @@
                 class="relative aspect-video rounded-xl border border-sidebar-border/70 dark:border-sidebar-border"
             >
                 <div>
-                    This box shows your budget over a length of time
+                    This box shows your budget over 6 months
                 </div>
                 <BarChart
                     index="name"
@@ -320,7 +331,7 @@
                 class="relative aspect-video rounded-xl border border-sidebar-border/70 dark:border-sidebar-border"
             >
                 <div>
-                    This box shows your total income and outgoing over a few years
+                    This box shows your total income and outgoing over a lifetime of the budget
                 </div>
                 <LineChart
                 :data="dataLineIncomingOutgoing"
@@ -377,32 +388,12 @@
         </div>
     </AppLayout>
 </template>
-<style>
-html {
-  font-family: sans-serif;
-  font-size: 14px;
-}
-
-table {
-  border: 1px solid lightgray;
-}
-
-tbody {
-  border-bottom: 1px solid lightgray;
-}
-
-th {
-  border-bottom: 1px solid lightgray;
-  border-right: 1px solid lightgray;
-  padding: 2px 4px;
-}
-
-tfoot {
-  color: gray;
-}
-
-tfoot th {
-  font-weight: normal;
-}
+<style lang="css" scoped>
+    .custom-select {
+        --vs-border-radius: 8px;
+        /* --vs-text-color: #334155;
+        --vs-placeholder-color: #94a3b8;
+        --vs-background-color: #000000; */
+    }
 </style>
 

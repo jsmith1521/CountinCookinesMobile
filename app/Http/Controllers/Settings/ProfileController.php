@@ -2,14 +2,15 @@
 
 namespace App\Http\Controllers\Settings;
 
-use App\Http\Controllers\Controller;
-use App\Http\Requests\Settings\ProfileUpdateRequest;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Http\Requests\Settings\ProfileUpdateRequest;
 
 class ProfileController extends Controller
 {
@@ -30,14 +31,47 @@ class ProfileController extends Controller
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
         $request->user()->fill($request->validated());
-
         if ($request->user()->isDirty('email')) {
             $request->user()->email_verified_at = null;
         }
+        $post = $request->all();
+        $request->user()->name = $post['name'];
+        $request->user()->address1 = $post['address1'];
+        $request->user()->address2 = $post['address2'];
+        $request->user()->city = $post['city'];
+        $request->user()->state = $post['state'];
+        $request->user()->zip = $post['zip'];
+        $request->user()->email = $post['email'];
+        if (isset($post['weekly_bill_due_email_notification'])) {
+            $request->user()->weekly_bill_due_email_notification = 1;
+        } else {
+            $request->user()->weekly_bill_due_email_notification = 0;
+        }
 
+        if (isset($post['monthly_create_new_budget_email_notification'])) {
+            $request->user()->monthly_create_new_budget_email_notification = 1;
+        } else {
+            $request->user()->monthly_create_new_budget_email_notification = 0;
+        }
         $request->user()->save();
+        return to_route('profile.edit')->with('message', 'Profile updated successfully');
+    }
 
-        return to_route('profile.edit');
+    /**
+     * Update the user's profile information.
+     */
+    public function post(Request $Request)
+    {
+        if ($Request->hasFile('picture-uploader')) {
+            $image = $Request->file('picture-uploader');
+            $fileName = time() . '.' . $image->getClientOriginalExtension();
+            $image->move(base_path('\public\assets\profile_pictures'), $fileName);
+            DB::table('users')
+                ->where('id', '=', $Request->user()->id)
+                ->update(['profile_picture' => $fileName]);
+            return to_route('profile.edit')->with('profile_picture', $fileName)->with('message', 'Profile updated successfully');
+        }
+        return to_route('profile.edit')->with('message', 'file not found or sent')->with('status', '404');
     }
 
     /**

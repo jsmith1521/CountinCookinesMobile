@@ -19,8 +19,18 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'name',
+        'address1',
+        'address2',
+        'city',
+        'state',
+        'zip',
+        'profile_picture',
         'email',
+        'weekly_bill_due_email_notification',
+        'monthly_create_new_budget_email_notification',
         'password',
+        'created_at',
+        'updated_at',
     ];
 
     /**

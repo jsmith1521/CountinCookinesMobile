@@ -58,8 +58,8 @@ class SubmitController extends Controller
         $posts = $Request->all();
         $userId = $Request->user()->id;
         $i = 0;
-        $budgetMonthYear = $posts[0]['value'];
-        $budgetName = $posts[1]['value'];
+        $budgetName = $posts[0]['value'];
+        $budgetMonthYear = $posts[2]['value'];
         $incoming_data_table = new incoming_data_table();
         foreach ($posts as $post) {
             $this->validateData($post['value'], $post['key'], 'required');
@@ -204,7 +204,9 @@ class SubmitController extends Controller
         }
         $data = [
             'status' => 200,
-            'message' => 'saveEditIncomeInfo saved successfully',
+            'message' => 'Edit Income Info saved successfully',
+            'i' => $i,
+            'rowToUpdate' => $rowToUpdate,
         ];
         return response()->json($data);
     }
@@ -274,6 +276,51 @@ class SubmitController extends Controller
         $data = [
             'status' => 200,
             'message' => 'saveEditOutgoingInfo saved successfully',
+        ];
+        return response()->json($data);
+    }
+
+    public function deleteRow(Request $Request)
+    {
+        $posts = $Request->all();
+        $rowToDelete = (int) $posts['rowToDelete'];
+        $tableName = (string) $posts['tableName'];
+        DB::table($tableName)
+            ->where('id', '=', $rowToDelete)
+            ->delete();
+        $data = [
+            'status' => 200,
+            'message' => 'Row deleted successfully',
+        ];
+        return response()->json($data);
+    }
+
+    public function saveProfileImage(Request $Request)
+    {
+        $uploads_dir = '/public/assects/images/profile_images';
+        $posts = $Request->all();
+        $profilePicture = (string) $posts['profilePicture'];
+        $name = basename($profilePicture);
+        $tmp_name = time() . '_' . $Request->file('profilePicture')->getClientOriginalName();
+        move_uploaded_file($tmp_name, "$uploads_dir/$name");
+        DB::table('users')
+            ->where('id', '=', $Request->user()->id)
+            ->update(['profile_picture' => $profilePicture]);
+        $data = [
+            'status' => 200,
+            'message' => 'Update profile picture successfully',
+        ];
+        return response()->json($data);
+    }
+
+    public function deleteProfileImage(Request $Request)
+    {
+        DB::table('users')
+            ->where('id', '=', $Request->user()->id)
+            ->update(['profilePicture' => '']);
+        $data = [
+            'status' => 200,
+            'message' => 'Profile picture deleted successfully',
         ];
         return response()->json($data);
     }

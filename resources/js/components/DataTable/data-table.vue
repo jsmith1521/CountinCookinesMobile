@@ -27,6 +27,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { LoaderCircle } from 'lucide-vue-next';
 import Pagination from '@/components/DataTable/pagination.vue';
+import type { VueCookies } from 'vue-cookies/types/vue-cookies';
 
 const props = defineProps<{
     columns: ColumnDef<TData, TValue>[]
@@ -35,6 +36,8 @@ const props = defineProps<{
     showEditButton?: boolean
     showSearchInput?: boolean
 }>()
+
+// console.log('DataTable props data:', props.data);
 const columnSearchName = computed(() => ((props.columns[0] as any)?.accessorKey === 'nameofIncome' ? 'nameofIncome' : 'nameofOutgoing'))
 const $cookies = inject<VueCookies>('$cookies'); 
 const INITIAL_PAGE_INDEX = 0
@@ -72,11 +75,15 @@ function handleGoToPage(e: any) {
 }
 
 function goToEditPage() {
-    const budgetName = document.getElementById('dataAvailableBudgetNamesTrigger')?.innerText;
+    const budgetName = document.getElementById('vue-select-dataAvailableBudgetNames-combobox')?.innerText;
     const budgetDate = document.getElementById('showDataAvailableBudgetDates')?.innerText;
-    $cookies.set('editData', props.data);
-    $cookies.set('budgetName', {budgetName: budgetName});
-    $cookies.set('budgetDate', {budgetDate: budgetDate});
+    if ((props.columns[0] as any)?.accessorKey === 'nameofIncome') {
+        $cookies?.set('action', 'incoming');
+    } else {
+        $cookies?.set('action', 'outgoing');
+    }
+    $cookies?.set('budgetName', {budgetName: budgetName});
+    $cookies?.set('budgetDate', {budgetDate: budgetDate});
     window.location.assign("/editBudget");
 }
 </script>
@@ -92,7 +99,7 @@ function goToEditPage() {
             :disabled="processing"
             data-test="edit-budget-button"
             @click="goToEditPage"
-            v-if="showEditButton"
+            v-if="showEditButton && props.data.length"
         >
             <LoaderCircle
                 v-if="processing"

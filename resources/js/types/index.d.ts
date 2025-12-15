@@ -15,6 +15,7 @@ export interface NavItem {
     href: NonNullable<InertiaLinkProps['href']>;
     icon?: LucideIcon;
     isActive?: boolean;
+    onclick?: () => void;
 }
 
 export type AppPageProps<
@@ -29,8 +30,15 @@ export type AppPageProps<
 export interface User {
     id: number;
     name: string;
+    address1: string;
+    address2: string;
+    city: string;
+    state: string;
+    zip: string;
+    profile_picture?: string;
     email: string;
-    avatar?: string;
+    weekly_bill_due_email_notification: boolean;
+    monthly_create_new_budget_email_notification: boolean;
     email_verified_at: string | null;
     created_at: string;
     updated_at: string;
