@@ -31,7 +31,7 @@ class GetUserInfoController extends Controller
         $name = $_GET['name'] ?? '';
         $userData = DB::table('incoming_data_table')
             ->select(
-                DB::raw('nameofIncome as name, cast(amountofIncome as INTEGER) as total')
+                DB::raw('nameofIncome as name, cast(amountofIncome as UNSIGNED) as total')
             )
             ->where('user_id', '=', $Request->user()->id)
             ->where('budgetMonthYear', '=', $date)
@@ -60,7 +60,7 @@ class GetUserInfoController extends Controller
         $name = $_GET['name'] ?? '';
         $userData = DB::table('outgoing_data_table')
             ->select(
-                DB::raw('nameofOutgoing as name, cast(amountofOutgoing as INTEGER) as total')
+                DB::raw('nameofOutgoing as name, cast(amountofOutgoing as UNSIGNED) as total')
             )
             ->where('user_id', '=', $Request->user()->id)
             ->where('budgetMonthYear', '=', $date)

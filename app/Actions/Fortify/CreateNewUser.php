@@ -32,7 +32,12 @@ class CreateNewUser implements CreatesNewUsers
 
         return User::create([
             'name' => $input['name'],
+            'address1' => '',
+            'city' => '',
+            'state' => '',
+            'zip' => '',
             'email' => $input['email'],
+            'profile_picture' => '',
             'password' => $input['password'],
         ]);
     }

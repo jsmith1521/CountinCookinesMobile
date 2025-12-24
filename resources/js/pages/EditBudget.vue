@@ -36,7 +36,8 @@
     ]
 
     function saveEditData(post: any){
-        if (action === 'Incoming'){
+        console.log(action)
+        if (action === 'incoming'){
             saveEditIncomingInfo(post);
         } else {
             saveEditOutgoingInfo(post);
@@ -292,7 +293,7 @@
             axios.post('saveEditIncomeInfo', data)
             .then((response: { data: any; }) => {
                 if(response.data.status == 200){
-                    // window.location.href = "/dashboard";
+                    window.location.href = "/dashboard";
                 }
             });
     }
@@ -308,8 +309,6 @@
     }
     /** functions loaded when the page loads */
     onMounted(async () => {
-        console.log(budgetDate)
-        console.log(budgetName)
         if (action === 'incoming'){
             axios.get('getUserMonthlyDetailsIncoming', {
                 params: {

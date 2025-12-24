@@ -13,7 +13,6 @@ return new class extends Migration {
         Schema::table('outgoing_data_table', function (Blueprint $table) {
             $table->string('dueDate')->after('amountofOutgoing');
             $table->string('datePaid')->after('dueDate');
-            $table->string('name')->after('user_id')->change();
         });
     }
 

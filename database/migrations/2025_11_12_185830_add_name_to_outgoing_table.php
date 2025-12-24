@@ -11,7 +11,7 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::table('outgoing_data_table', function (Blueprint $table) {
-            $table->string('name');
+            $table->string('name')->after('user_id');
         });
     }
 
@@ -21,7 +21,7 @@ return new class extends Migration {
     public function down(): void
     {
         Schema::table('outgoing_data_table', function (Blueprint $table) {
-            $table->string('name');
+            $table->dropColumn('name');
         });
     }
 };
