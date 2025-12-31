@@ -2,7 +2,11 @@
 import AppLogo from '@/components/AppLogo.vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { 
+    Avatar, 
+    AvatarFallback,
+    AvatarImage 
+} from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -32,10 +36,26 @@ import UserMenuContent from '@/components/UserMenuContent.vue';
 import { getInitials } from '@/composables/useInitials';
 import { toUrl, urlIsActive } from '@/lib/utils';
 import { dashboard } from '@/routes';
-import { newbudgetincoming } from '@/routes';
+import { 
+    newbudgetincoming, 
+    importBudget, 
+    exportBudget, 
+    premiumFeatures 
+} from '@/routes';
 import type { BreadcrumbItem, NavItem } from '@/types';
-import { InertiaLinkProps, Link, usePage } from '@inertiajs/vue3';
-import { LayoutGrid, PlusIcon, Search } from 'lucide-vue-next';
+import { 
+    InertiaLinkProps, 
+    Link, 
+    usePage 
+} from '@inertiajs/vue3';
+import { 
+    LayoutGrid, 
+    PlusIcon, 
+    FileDown,
+    FileUp,
+    Crown,
+    Atom,
+} from 'lucide-vue-next';
 import { register } from 'module';
 import { computed } from 'vue';
 
@@ -72,9 +92,21 @@ const mainNavItems: NavItem[] = [
         title: 'Create New Budget',
         href: newbudgetincoming(),
         icon: PlusIcon,
-        onclick: () => {
-            window.location.assign("/newbudgetincoming");
-        },
+    },
+    {
+        title: 'Import Budget',
+        href: importBudget(),
+        icon: FileUp,
+    },
+    {
+        title: 'Export Budget',
+        href: exportBudget(),
+        icon: FileDown,
+    },
+    {
+        title: 'Premium Features',
+        href: premiumFeatures(),
+        icon: Crown,
     },
 ];
 

@@ -28,9 +28,21 @@ Route::match(['get', 'post'], 'newbudgetoutgoing', function () {
     return Inertia::render('NewBudgetOutgoing');
 })->middleware(['auth', 'verified'])->name('newbudgetoutgoing');
 
-Route::match(['get', 'post'], 'reviewandsave', function () {
-    return Inertia::render('ReviewAndSave');
-})->middleware(['auth', 'verified'])->name('reviewandsave');
+Route::match(['get', 'post'], 'importBudget', function () {
+    return Inertia::render('ImportBudget');
+})->middleware(['auth', 'verified'])->name('importBudget');
+
+Route::match(['get', 'post'], 'exportBudget', function () {
+    return Inertia::render('ExportBudget');
+})->middleware(['auth', 'verified'])->name('exportBudget');
+
+Route::match(['get', 'post'], 'premiumFeatures', function () {
+    return Inertia::render('PremiumFeatures');
+})->middleware(['auth', 'verified'])->name('premiumFeatures');
+
+Route::match(['get', 'post'], 'exportBudgetProcessing', function () {
+    return Inertia::render('ExportBudgetProcessing');
+})->middleware(['auth', 'verified'])->name('exportBudgetProcessing');
 
 Route::delete('deleteRow', [SubmitController::class, 'deleteRow'])
     ->middleware(middleware: ['auth', 'verified'])
@@ -91,5 +103,13 @@ Route::get('getUserMonthlyDetailsIncoming', [GetUserInfoController::class, 'getU
 Route::get('getUserMonthlyDetailsOutgoing', [GetUserInfoController::class, 'getUserMonthlyDetailsOutgoing'])
     ->middleware(middleware: ['auth', 'verified'])
     ->name('getUserMonthlyDetailsOutgoing');
+
+Route::post('createExportBudgetCSV', [GetUserInfoController::class, 'createExportBudgetCSV'])
+    ->middleware(middleware: ['auth', 'verified'])
+    ->name('createExportBudgetCSV');
+
+Route::get('downloadExport/{filename}', [GetUserInfoController::class, 'downloadExport'])
+    ->middleware(middleware: ['auth', 'verified'])
+    ->name('downloadExport');
 
 require __DIR__ . '/settings.php';

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Artisan;
 
 class GetUserInfoController extends Controller
 {
@@ -31,7 +32,7 @@ class GetUserInfoController extends Controller
         $name = $_GET['name'] ?? '';
         $userData = DB::table('incoming_data_table')
             ->select(
-                DB::raw('nameofIncome as name, cast(amountofIncome as UNSIGNED) as total')
+                DB::raw('nameofIncome as name, cast(amountofIncome as UNSIGNED) as total, frequencyofIncome')
             )
             ->where('user_id', '=', $Request->user()->id)
             ->where('budgetMonthYear', '=', $date)
@@ -60,7 +61,7 @@ class GetUserInfoController extends Controller
         $name = $_GET['name'] ?? '';
         $userData = DB::table('outgoing_data_table')
             ->select(
-                DB::raw('nameofOutgoing as name, cast(amountofOutgoing as UNSIGNED) as total')
+                DB::raw('nameofOutgoing as name, cast(amountofOutgoing as UNSIGNED) as total, frequencyofOutgoing')
             )
             ->where('user_id', '=', $Request->user()->id)
             ->where('budgetMonthYear', '=', $date)
@@ -333,6 +334,7 @@ class GetUserInfoController extends Controller
         ];
         return response()->json($data, 200);
     }
+
     /**
      * Summary of getUserBillsDueThisWeek
      * @param Request $Request
@@ -371,4 +373,25 @@ class GetUserInfoController extends Controller
         ];
         return response()->json($data, 200);
     }
+
+    /**
+     * Summary of getUserBillsDueThisWeek
+     * @param Request $Request
+     */
+    public function createExportBudgetCSV(Request $Request)
+    {
+        Artisan::call('email:send-budget-export-ready-for-review-notification');
+    }
+
+    /**
+     * Summary of getUserBillsDueThisWeek
+     * @param mixed $filename
+     * @return \Symfony\Component\HttpFoundation\BinaryFileResponse
+     */
+    public function downloadExport($filename)
+    {
+        $file_path = storage_path("app\private\user_docs\\") . $filename;
+        return response()->download($file_path);
+    }
+
 }

@@ -23,7 +23,7 @@
     const budgetDate = $cookies.get('budgetDate').budgetDate;
     const budgetName = $cookies.get('budgetName').budgetName;
     const typeOfOutgoingObject = ['Rent', 'Utilities', 'Groceries', 'Transportation', 'Insurance', 'Healthcare', 'Debt Payments', 'Entertainment', 'Subscriptions', 'Education', 'Miscellaneous', 'Other'];
-    const frequencyOfObject = ['Weekly', 'Bi-Weekly', 'Monthly', 'Yearly', 'One-Time', 'Other'];
+    const frequencyOfObject = ['Weekly', 'Bi-Weekly', 'Quarterly', 'Monthly', 'Yearly', 'One-Time', 'Other'];
     const typeOfIncomingObject = ['Job', 'Child Support', 'Alimony', 'Business', 'Investments', 'Other']
     const DueDate = ref();
     const DatePaid = ref();

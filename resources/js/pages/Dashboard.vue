@@ -61,6 +61,7 @@
     async function fetchDonutDataIncoming(date: string, budgetName: string) {
         loading.value = true
         error.value = null
+        let returnData;
         try {
             const response = await axios.get('getUserInfoDonutIncoming', {
                 params: {
@@ -68,18 +69,21 @@
                     name: budgetName,
                 }
             })
-            dataDonutIncoming.value = response.data.data ?? []
+
+            returnData = response.data.data ?? []
         } catch (err: unknown) {
             error.value = err instanceof Error ? err.message : String(err)
         } finally {
             loading.value = false
         }
+        dataDonutIncoming.value = setTotalAndName(returnData, 'Incoming');
         // console.log(dataDonutIncoming.value)
     }
 
     async function fetchDonutDataOutgoing(date: string, budgetName: string) {
         loading.value = true
         error.value = null
+        let returnData;
         try {
             const response = await axios.get('getUserInfoDonutOutgoing', {
                 params: {
@@ -87,13 +91,67 @@
                     name: budgetName
                 }
             })
-            dataDonutOutgoing.value = response.data.data ?? []
+            returnData = response.data.data ?? []
         } catch (err: unknown) {
             error.value = err instanceof Error ? err.message : String(err)
         } finally {
             loading.value = false
         }
+        dataDonutOutgoing.value = setTotalAndName(returnData, 'Outgoing');
         // console.log(dataDonutOutgoing.value)
+    }
+
+    function setTotalAndName(returnData: any[], type: string) {
+        if(type == 'Incoming'){
+            for(let x = 0; x < returnData.length; x++){
+            switch(returnData[x].frequencyofIncome){
+                case 'Weekly':
+                    returnData[x].total = returnData[x].total * 4;
+                    returnData[x].name = returnData[x].name + ' - Because it is a weekly income, You recieve this per month.'
+                    break;
+                case 'Bi-Weekly':
+                    returnData[x].total = returnData[x].total * 2;
+                    returnData[x].name = returnData[x].name + ' - Because it is a bi-weekly income, You recieve this per month.'
+                    break;
+                case 'Quarterly':
+                    returnData[x].total = returnData[x].total / 3;
+                    returnData[x].name = returnData[x].name + ' - Because it is a quarterly income, You recieve this per month.'
+                    break;
+                case 'Yearly':
+                    returnData[x].total = returnData[x].total / 12;
+                    returnData[x].name = returnData[x].name + ' - Because it is a yearly income, You recieve this per month.'
+                    break
+                default:
+                    // code block
+                    break;
+            }
+        }
+        } else {
+            for(let x = 0; x < returnData.length; x++){
+                switch(returnData[x].frequencyofOutgoing){
+                    case 'Weekly':
+                        returnData[x].total = returnData[x].total * 4;
+                        returnData[x].name = returnData[x].name + ' - Because it is a weekly bill, You pay this per month.'
+                        break;
+                    case 'Bi-Weekly':
+                        returnData[x].total = returnData[x].total * 2;
+                        returnData[x].name = returnData[x].name + ' - Because it is a bi-Weekly bill, You pay this per month'
+                        break;
+                    case 'Quarterly':
+                        returnData[x].total = returnData[x].total / 3;
+                        returnData[x].name = returnData[x].name + ' - Because it is a quarterly bill, You pay this per month.'
+                        break;
+                    case 'Yearly':
+                        returnData[x].total = returnData[x].total / 12;
+                        returnData[x].name = returnData[x].name + ' - Because it is a yearly bill, You pay this per month.'
+                        break
+                    default:
+                        // code block
+                        break;
+                }
+            }
+        }
+        return returnData;
     }
 
     function getNewData(date: any) {
@@ -219,8 +277,8 @@
         } finally {
             loading.value = false
         }
-        console.log(dataMonthlyDetailsIncoming.value)
-        console.log(dataMonthlyDetailsOutgoing.value)
+        // console.log(dataMonthlyDetailsIncoming.value)
+        // console.log(dataMonthlyDetailsOutgoing.value)
     }
 
     const dataDataBillsDueThisWeek = ref<any[]>([])
@@ -240,7 +298,7 @@
         } finally {
             loading.value = false
         }
-        console.log(dataDataBillsDueThisWeek.value)
+        // console.log(dataDataBillsDueThisWeek.value)
     }
 
     /** functions loaded when the page loads */
