@@ -12,7 +12,6 @@
     /** Global Const */
     const loading = ref(false)
     const error = ref<string | null>(null)
-    const files = ref<File[]>([]);
     const breadcrumbs: BreadcrumbItem[] = [
         {
             title: 'Export Budget',
@@ -76,32 +75,38 @@
             v-slot="{ processing }"
             class="flex flex-col gap-6 items-center justify-center"
         >
-            <div class="grid w-full max-w-sm items-center gap-1.5">
-                <p class="mb-6 text-center">
-                    Please upload a CSV file in the following format:
-                
-                    "Name of Budget","Name of Income","Type of Income","Frequency of Income","Amount of Income","Budget Month Year"
-                    "test 1",Disney,Job,Quarterly,6000,12/2025
+            <div class="grid w-full items-center gap-1.5">
+                <div class="text-center">
+                    <h2>Please upload a CSV file in the following format:</h2>
 
-                    "Name of Budget","Name of Outgoing","Type of Outgoing","Frequency of Outgoing","Amount of Outgoing","Due Date","Date Paid","Budget Month Year"
-                    "test 1",rent,Rent,Bi-Weekly,1500,2025-12-26,2025-12-26,12/2025
-                </p>
-                <Label for="upload_file">Upload a file</Label>
-                <Input type="file" id="upload_file" />
-                <!-- <Progress :model-value="33" :max="100" /> feature to add for later -->
-                <Button
-                    type="submit"
-                    class="mt-2 w-full"
-                    tabindex="7"
-                    :disabled="processing"
-                    data-test="import-button"
-                >
-                    <LoaderCircle
-                        v-if="processing"
-                        class="h-4 w-4 animate-spin"
-                    />
-                    Upload
-                </Button>
+                    <p>Incoming budgets - Name of Budget, Name of Income, Type of Income, Frequency of Income, Amount of Income, Budget Month Year</p>
+                    <p>Example: test 1, Disney, Job, Quarterly, 6000, 12/2025</p>
+
+                    <p>Outgoing budgets - Name of Budget, Name of Outgoing, Type of Outgoing, Frequency of Outgoing, Amount of Outgoing, Due Date, Date Paid, Budget Month Year</p>
+                    <p>Example: test 1, rent, Rent, Bi-Weekly, 1500, 2025-12-26, 2025-12-26, 12/2025</p>
+                </div>
+                <div class="text-center">
+                    <p>Make sure there are no extra spaces or lines in the CSV file.</p>
+                    <p>If you need a template, you can download one <a href="/budgetTemplate.csv" class="text-blue-600 underline">here</a>.</p>
+                </div>
+                <div class="text-center" style="margin-top: 35px;">
+                    <Label for="upload_file">Upload a file</Label>
+                    <Input type="file" id="upload_file" style="border:solid white 1px;margin-left: 10px;padding-left: 10px;width: 50%;background-color: blue;" />
+                    <!-- <Progress :model-value="33" :max="100" /> feature to add for later -->
+                    <Button
+                        type="submit"
+                        class="mt-2 w-full"
+                        tabindex="7"
+                        :disabled="processing"
+                        data-test="import-button"
+                    >
+                        <LoaderCircle
+                            v-if="processing"
+                            class="h-4 w-4 animate-spin"
+                        />
+                        Upload
+                    </Button>
+                </div>
             </div>
         </Form>
     </AppLayout>
