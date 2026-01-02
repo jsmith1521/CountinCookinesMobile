@@ -380,7 +380,19 @@ class GetUserInfoController extends Controller
      */
     public function createExportBudgetCSV(Request $Request)
     {
-        Artisan::call('email:send-budget-export-ready-for-review-notification');
+        try {
+            Artisan::call('email:send-budget-export-ready-for-review-notification');
+            $data = [
+                'status' => 200,
+            ];
+        } catch (\Illuminate\Http\Exceptions\HttpResponseException $e) {
+            $e->getResponse();
+            $data = [
+                'status' => 100,
+                'message' => 'ERROR: ' . $e->getResponse(),
+            ];
+        }
+        return response()->json($data);
     }
 
     /**

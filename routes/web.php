@@ -44,6 +44,10 @@ Route::match(['get', 'post'], 'exportBudgetProcessing', function () {
     return Inertia::render('ExportBudgetProcessing');
 })->middleware(['auth', 'verified'])->name('exportBudgetProcessing');
 
+Route::match(['get', 'post'], 'importBudgetProcessing', function () {
+    return Inertia::render('ImportBudgetProcessing');
+})->middleware(['auth', 'verified'])->name('importBudgetProcessing');
+
 Route::delete('deleteRow', [SubmitController::class, 'deleteRow'])
     ->middleware(middleware: ['auth', 'verified'])
     ->name('deleteRow');
@@ -71,6 +75,10 @@ Route::post('saveEditIncomeInfo', [SubmitController::class, 'saveEditIncomeInfo'
 Route::post('saveEditOutgoingInfo', [SubmitController::class, 'saveEditOutgoingInfo'])
     ->middleware(middleware: ['auth', 'verified'])
     ->name('saveEditOutgoingInfo');
+
+Route::post('importCsv', [SubmitController::class, 'importCsv'])
+    ->middleware(middleware: ['auth', 'verified'])
+    ->name('importCsv');
 
 Route::get('getAvailableBudgetDates', [GetUserInfoController::class, 'getAvailableBudgetDates'])
     ->middleware(['auth', 'verified'])

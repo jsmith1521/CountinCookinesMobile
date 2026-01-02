@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Artisan;
 use App\Models\incoming_data_table;
 use App\Models\outgoing_data_table;
 use Validator;
@@ -322,6 +323,24 @@ class SubmitController extends Controller
             'status' => 200,
             'message' => 'Profile picture deleted successfully',
         ];
+        return response()->json($data);
+    }
+
+    public function importCsv(Request $Request)
+    {
+        try {
+            $this->validateData($Request, 'import-csv-uploader', 'required|file|mimes:csv,txt|max:2048');
+            Artisan::call('email:send-budget-import-ready-for-review-notification');
+            $data = [
+                'status' => 200,
+            ];
+        } catch (\Illuminate\Http\Exceptions\HttpResponseException $e) {
+            $e->getResponse();
+            $data = [
+                'status' => 100,
+                'message' => 'ERROR: ' . $e->getResponse(),
+            ];
+        }
         return response()->json($data);
     }
 }
