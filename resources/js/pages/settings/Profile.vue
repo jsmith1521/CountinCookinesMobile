@@ -3,7 +3,7 @@
     import { edit } from '@/routes/profile';
     import { send } from '@/routes/verification';
     import { Form, Head, Link, usePage } from '@inertiajs/vue3';
-
+    import { type User } from '@/types/user';
     import DeleteUser from '@/components/DeleteUser.vue';
     import HeadingSmall from '@/components/HeadingSmall.vue';
     import InputError from '@/components/InputError.vue';
@@ -16,20 +16,8 @@
     import '/node_modules/vue3-image-input/dist/style.css'
     import { type BreadcrumbItem } from '@/types';
     import axios from 'axios';
-    import { defineProps } from 'vue';
-
-    interface Props {
-        mustVerifyEmail: boolean;
-        status?: string;
-        message?: string;
-        profile_picture?: string;
-        flash: {
-            message: string,
-            profile_picture: string,
-        },
-    }
-
-    const props = defineProps<Props>();
+    import { defineProps, onMounted } from 'vue';
+    import TimezoneDropdown from '@/components/TimezoneDropdown.vue';
 
     const breadcrumbItems: BreadcrumbItem[] = [
         {
@@ -39,7 +27,7 @@
     ];
 
     const page = usePage();
-    const user = page.props.auth.user;
+    const user = page.props.auth.user as User;
 
     async function saveProfileImage(e: Event){
         const form = e.target as HTMLFormElement | null;
@@ -65,14 +53,42 @@
     function removeProfileImage(){
         const element = document.getElementById('image-input-opaq-picture-uploader') as HTMLInputElement;
         element.files = null;
-        console.log(element);
-        // axios.post('deleteProfileImage')
-        // .then((response: { data: any; }) => {
-        //     if(response.data.status == 200){
-        //         console.log(response);
-        //     }
-        // });
+        // console.log(element);
+        axios.post('deleteProfileImage')
+        .then((response: { data: any; }) => {
+            if(response.data.status == 200){
+                // console.log(response);
+            }
+        });
     }
+
+    function hideCheckboxes(){
+        const weekly_bill_due_email_notification_element = document.getElementById('weekly_bill_due_email_notification_container') as HTMLInputElement;
+        weekly_bill_due_email_notification_element.style.display = 'none';
+        const monthly_create_new_budget_email_notification_element = document.getElementById('monthly_create_new_budget_email_notification_container') as HTMLInputElement;
+        monthly_create_new_budget_email_notification_element.style.display = 'none';
+    }
+
+    function showCheckboxes(){
+        const weekly_bill_due_email_notification_element = document.getElementById('weekly_bill_due_email_notification_container') as HTMLInputElement;
+        weekly_bill_due_email_notification_element.style.display = 'block';
+        const monthly_create_new_budget_email_notification_element = document.getElementById('monthly_create_new_budget_email_notification_container') as HTMLInputElement;
+        monthly_create_new_budget_email_notification_element.style.display = 'block';
+    }
+
+    function handleTimezoneChange(post: Event){
+        const labels = ["Select a timezone"];
+        if(!labels.includes(post.target?.innerText)){
+            showCheckboxes();
+        }
+    }
+
+    /** functions loaded when the page loads */
+    onMounted(async () => {
+        if (user.timezone === null || user.timezone === '') {
+           hideCheckboxes();
+        }
+    })
 </script>
 
 <template>
@@ -188,6 +204,11 @@
                         <InputError class="mt-2" :message="errors.email" />
                     </div>
                     <div class="grid gap-2">
+                        <Label for="timezone">Time Zone</Label>
+                        <TimezoneDropdown :handleTimezoneChange="handleTimezoneChange" :default-value="user.timezone" />
+                        <InputError class="mt-2" :message="errors.timezone" />
+                    </div>
+                    <div id="weekly_bill_due_email_notification_container" class="grid gap-2">
                         <Label for="weekly_bill_due_email_notification">Weekly Bill Due Email Notification</Label>
                         <Input
                             id="weekly_bill_due_email_notification"
@@ -196,11 +217,10 @@
                             name="weekly_bill_due_email_notification"
                             autocomplete="username"
                             :checked="user.weekly_bill_due_email_notification"
-                            value="1"
                         />
                         <InputError class="mt-2" :message="errors.weekly_bill_due_email_notification" />
                     </div>
-                    <div class="grid gap-2">
+                    <div id="monthly_create_new_budget_email_notification_container" class="grid gap-2">
                         <Label for="monthly_create_new_budget_email_notification">Monthly Create New Budget Email Notification</Label>
                         <Input
                             id="monthly_create_new_budget_email_notification"
@@ -209,11 +229,10 @@
                             name="monthly_create_new_budget_email_notification"
                             autocomplete="username"
                             :checked="user.monthly_create_new_budget_email_notification"
-                            value="1"
                         />
                         <InputError class="mt-2" :message="errors.monthly_create_new_budget_email_notification" />
                     </div>
-                    <div v-if="mustVerifyEmail && !user.email_verified_at">
+                    <div v-if="!user.email_verified_at">
                         <p class="-mt-4 text-sm text-muted-foreground">
                             Your email address is unverified.
                             <Link
@@ -226,7 +245,7 @@
                         </p>
 
                         <div
-                            v-if="status === 'verification-link-sent'"
+                            v-if="user.status === 'verification-link-sent'"
                             class="mt-2 text-sm font-medium text-green-600"
                         >
                             A new verification link has been sent to your email

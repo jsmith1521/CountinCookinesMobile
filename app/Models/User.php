@@ -26,6 +26,7 @@ class User extends Authenticatable
         'zip',
         'profile_picture',
         'email',
+        'timezone',
         'weekly_bill_due_email_notification',
         'monthly_create_new_budget_email_notification',
         'password',

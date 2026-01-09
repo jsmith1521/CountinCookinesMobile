@@ -42,13 +42,14 @@ class ProfileController extends Controller
         $request->user()->state = $post['state'];
         $request->user()->zip = $post['zip'];
         $request->user()->email = $post['email'];
-        if (isset($post['weekly_bill_due_email_notification'])) {
+        $request->user()->timezone = $post['timezone'];
+        if ($request->has('weekly_bill_due_email_notification')) {
             $request->user()->weekly_bill_due_email_notification = 1;
         } else {
             $request->user()->weekly_bill_due_email_notification = 0;
         }
 
-        if (isset($post['monthly_create_new_budget_email_notification'])) {
+        if ($request->has('monthly_create_new_budget_email_notification')) {
             $request->user()->monthly_create_new_budget_email_notification = 1;
         } else {
             $request->user()->monthly_create_new_budget_email_notification = 0;
