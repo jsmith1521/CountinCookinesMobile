@@ -18,6 +18,7 @@ interface Props {
 
 const handleLogout = () => {
     router.flushAll();
+    window.location.href = "http://localhost:5174/";
 };
 
 defineProps<Props>();

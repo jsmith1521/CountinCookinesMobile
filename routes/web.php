@@ -5,6 +5,7 @@ use Laravel\Fortify\Features;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SubmitController;
 use App\Http\Controllers\GetUserInfoController;
+use App\Http\Controllers\SendEmailsController;
 
 Route::get('/', function () {
     return Inertia::render('Welcome', [
@@ -35,10 +36,6 @@ Route::match(['get', 'post'], 'importBudget', function () {
 Route::match(['get', 'post'], 'exportBudget', function () {
     return Inertia::render('ExportBudget');
 })->middleware(['auth', 'verified'])->name('exportBudget');
-
-Route::match(['get', 'post'], 'premiumFeatures', function () {
-    return Inertia::render('PremiumFeatures');
-})->middleware(['auth', 'verified'])->name('premiumFeatures');
 
 Route::match(['get', 'post'], 'exportBudgetProcessing', function () {
     return Inertia::render('ExportBudgetProcessing');
@@ -112,12 +109,13 @@ Route::get('getUserMonthlyDetailsOutgoing', [GetUserInfoController::class, 'getU
     ->middleware(middleware: ['auth', 'verified'])
     ->name('getUserMonthlyDetailsOutgoing');
 
-Route::post('createExportBudgetCSV', [GetUserInfoController::class, 'createExportBudgetCSV'])
+Route::post('createExportBudgetCSV', [SendEmailsController::class, 'createExportBudgetCSV'])
     ->middleware(middleware: ['auth', 'verified'])
     ->name('createExportBudgetCSV');
 
-Route::get('downloadExport/{filename}', [GetUserInfoController::class, 'downloadExport'])
+Route::get('downloadExport/{filename}', [SendEmailsController::class, 'downloadExport'])
     ->middleware(middleware: ['auth', 'verified'])
     ->name('downloadExport');
 
 require __DIR__ . '/settings.php';
+require __DIR__ . '/premiumFeatures.php';

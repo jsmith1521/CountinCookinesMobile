@@ -109,8 +109,7 @@ const mainNavItems: NavItem[] = [
         icon: Crown,
     },
 ];
-
-const imgUrl = new URL('/public/assets/profile_pictures/' + auth.value?.user?.profile_picture  , import.meta.url).href
+const imgUrl = new URL(import.meta.env.VITE_APP_FILESYSTEM_DISK_URL + auth.value?.user?.profile_picture  , import.meta.url).href
 
 const rightNavItems: NavItem[] = [];
 </script>

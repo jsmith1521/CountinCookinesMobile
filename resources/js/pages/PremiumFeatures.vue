@@ -1,103 +1,205 @@
 <script setup lang="ts">
-    import { ref, inject, onMounted} from 'vue';
-    import AppLayout from '@/layouts/AppLayout.vue';
-    import type { DataTableColumnIncoming } from '@/components/DataTable/columnsIncoming'
-    import { columnsIncoming } from '@/components/DataTable/columnsIncoming'
-    import type { DataTableColumnOutgoing } from '@/components/DataTable/columnsOutgoing'
-    import { columnsOutgoing } from '@/components/DataTable/columnsOutgoing'
-    import axios from "axios";
-    import { exportBudget } from '@/routes';
-    import { type BreadcrumbItem } from '@/types';
-    import { Form, Head } from '@inertiajs/vue3';
-    import { LoaderCircle } from 'lucide-vue-next';
-    import { Button } from '@/components/ui/button';
-    import EditBudgetIncomingTable from '@/pages/EditBudgetIncomingTable.vue';
-    import EditBudgetOutgoingTable from '@/pages/EditBudgetOutgoingTable.vue';
-    import type { VueCookies } from 'vue-cookies-ts';
+    import { Button } from "@/components/ui/button"
+    import { Checkbox } from "@/components/ui/checkbox"
+    import {
+    Field,
+    FieldDescription,
+    FieldGroup,
+    FieldLabel,
+    FieldLegend,
+    FieldSeparator,
+    FieldSet,
+    } from "@/components/ui/field"
+    import { Input } from "@/components/ui/input"
+    import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+    } from "@/components/ui/select"
+    import { Textarea } from "@/components/ui/textarea"
+    import { onMounted } from "vue"
 
-    /** Global Const */
-    const loading = ref(false)
-    const error = ref<string | null>(null)
-    const processing = computed(() => loading.value)
-    const selectedOptionDataAvailableBudgetDates = ref("");
-    const selectedOptionDataAvailableBudgetNames = ref("");
-    const breadcrumbs: BreadcrumbItem[] = [
-        {
-            title: 'Export Budget',
-            href: exportBudget().url,
-        },
-    ]
-
-    // add to utility file later
-    async function fetchAvailableBudgetNamesAndDates() {
-        loading.value = true
-        error.value = null
-        try {
-            const response = await axios.get('getAvailableBudgetDates')
-            fetchedData.value = response.data.data ?? []
-        } catch (err: unknown) {
-            error.value = err instanceof Error ? err.message : String(err)
-        } finally {
-            loading.value = false
-        }
-        for(let x = 0; x < fetchedData.value.length; x++){
-            if(!dataAvailableBudgetNames.value.includes(fetchedData.value[x]['name'])){
-                dataAvailableBudgetNames.value.push(fetchedData.value[x]['name'])
-            }
-        }
-        dataNames.value = [...dataAvailableBudgetNames.value];
-    }
-
-    /** functions loaded when the page loads */
+/** functions loaded when the page loads */
     onMounted(async () => {
-        fetchAvailableBudgetNamesAndDates();
+        
     })
 </script>
 
 <template>
-    <Head title="Edit Budget" />
-    <AppLayout :breadcrumbs="breadcrumbs">
-        <Form
-        method="post"
-        v-on:submit.prevent="saveEditData"
-        v-slot="{ errors, processing }"
-        class="flex flex-col gap-6"
-        >
-            <div>
-                <VueSelect
-                    uid="dataAvailableBudgetNames"
-                    v-model="selectedOptionDataAvailableBudgetNames"
-                    :options="dataNames.map(o => ({ label: o, value: o }))"
-                    placeholder="Select a budget name"
-                    @option-selected="(option) => setDatesAvailable(option.value)"
-                    @option-deselected="hideShowDataAvailableBudgetDates"
-                    class="custom-select"
-                />
+  <div class="w-full max-w-3xl mx-auto px-4 py-16">
+    <h2 class="text-lg text-primary text-center mb-2 tracking-wider">
+      Pricing
+    </h2>
+
+    <h2 class="text-3xl md:text-4xl text-center font-bold mb-4">
+      Subscribe and Get Monthly Access
+    </h2>
+
+    <h3 class="text-xl text-center text-muted-foreground pb-14">
+      Click 'Subscribe' button below to start your monthly subscription and gain access to premium features today!
+    </h3>
+    <form>
+      <FieldGroup>
+        <FieldSet>
+          <FieldLegend>Payment Method</FieldLegend>
+          <FieldDescription>
+            All transactions are secure and encrypted
+          </FieldDescription>
+          <FieldGroup>
+            <Field>
+              <FieldLabel for="checkout-7j9-card-name-43j">
+                Name on Card
+              </FieldLabel>
+              <Input
+                id="checkout-7j9-card-name-43j"
+                placeholder="Evil Rabbit"
+                required
+              />
+            </Field>
+            <Field>
+              <FieldLabel for="checkout-7j9-card-number-uw1">
+                Card Number
+              </FieldLabel>
+              <Input
+                id="checkout-7j9-card-number-uw1"
+                placeholder="1234 5678 9012 3456"
+                required
+              />
+              <FieldDescription>
+                Enter your 16-digit card number
+              </FieldDescription>
+            </Field>
+            <div class="grid grid-cols-3 gap-4">
+              <Field>
+                <FieldLabel for="checkout-exp-month-ts6">
+                  Month
+                </FieldLabel>
+                <Select default-value="">
+                  <SelectTrigger id="checkout-exp-month-ts6">
+                    <SelectValue placeholder="MM" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="01">
+                      01
+                    </SelectItem>
+                    <SelectItem value="02">
+                      02
+                    </SelectItem>
+                    <SelectItem value="03">
+                      03
+                    </SelectItem>
+                    <SelectItem value="04">
+                      04
+                    </SelectItem>
+                    <SelectItem value="05">
+                      05
+                    </SelectItem>
+                    <SelectItem value="06">
+                      06
+                    </SelectItem>
+                    <SelectItem value="07">
+                      07
+                    </SelectItem>
+                    <SelectItem value="08">
+                      08
+                    </SelectItem>
+                    <SelectItem value="09">
+                      09
+                    </SelectItem>
+                    <SelectItem value="10">
+                      10
+                    </SelectItem>
+                    <SelectItem value="11">
+                      11
+                    </SelectItem>
+                    <SelectItem value="12">
+                      12
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </Field>
+              <Field>
+                <FieldLabel for="checkout-7j9-exp-year-f59">
+                  Year
+                </FieldLabel>
+                <Select default-value="">
+                  <SelectTrigger id="checkout-7j9-exp-year-f59">
+                    <SelectValue placeholder="YYYY" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="2024">
+                      2024
+                    </SelectItem>
+                    <SelectItem value="2025">
+                      2025
+                    </SelectItem>
+                    <SelectItem value="2026">
+                      2026
+                    </SelectItem>
+                    <SelectItem value="2027">
+                      2027
+                    </SelectItem>
+                    <SelectItem value="2028">
+                      2028
+                    </SelectItem>
+                    <SelectItem value="2029">
+                      2029
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </Field>
+              <Field>
+                <FieldLabel for="checkout-7j9-cvv">
+                  CVV
+                </FieldLabel>
+                <Input id="checkout-7j9-cvv" placeholder="123" required />
+              </Field>
             </div>
-            <div id="showDataAvailableBudgetDates" name="showDataAvailableBudgetDates" style="display: none;">
-                <VueSelect
-                    uid="dataAvailableBudgetDates"
-                    v-model="selectedOptionDataAvailableBudgetDates"
-                    :options="dataDates.map(o => ({ label: o, value: o }))"
-                    placeholder="Select a budget date"
-                    @option-selected="(option) => getNewData(option.value)"
-                    @option-deselected="hideDataAvailableBudgetData"
-                    class="custom-select"
-                />
-            </div>
-            <Button
-                type="submit"
-                class="mt-2 w-full"
-                tabindex="7"
-                :disabled="processing"
-                data-test="update-button"
-            >
-                <LoaderCircle
-                    v-if="processing"
-                    class="h-4 w-4 animate-spin"
-                />
-                Update
-            </Button>
-        </Form>
-    </AppLayout>
+          </FieldGroup>
+        </FieldSet>
+        <FieldSeparator />
+        <FieldSet>
+          <FieldLegend>Billing Address</FieldLegend>
+          <FieldDescription>
+            The billing address associated with your payment method
+          </FieldDescription>
+          <FieldGroup>
+            <Field orientation="horizontal">
+              <Checkbox
+                id="checkout-7j9-same-as-shipping-wgm"
+                default-checked
+              />
+              <FieldLabel
+                for="checkout-7j9-same-as-shipping-wgm"
+                class="font-normal"
+              >
+                Same as shipping address
+              </FieldLabel>
+            </Field>
+          </FieldGroup>
+        </FieldSet>
+        <FieldSet>
+          <FieldGroup>
+            <Field>
+              <FieldLabel for="checkout-7j9-optional-comments">
+                Comments
+              </FieldLabel>
+              <Textarea
+                id="checkout-7j9-optional-comments"
+                placeholder="Add any additional comments"
+                class="resize-none"
+              />
+            </Field>
+          </FieldGroup>
+        </FieldSet>
+        <Field orientation="horizontal">
+          <Button type="submit">
+            Subscribe
+          </Button>
+        </Field>
+      </FieldGroup>
+    </form>
+  </div>
 </template>

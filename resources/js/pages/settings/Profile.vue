@@ -29,27 +29,6 @@
     const page = usePage();
     const user = page.props.auth.user as User;
 
-    async function saveProfileImage(e: Event){
-        const form = e.target as HTMLFormElement | null;
-        if (!form) return;
-        const input = form.querySelector('input[type="file"]') as HTMLInputElement | null;
-        const file = input?.files?.[0];
-        if (!file) return;
-        const FormDataComponent = new FormData();
-        FormDataComponent.append('picture-uploader', file);
-        try {
-            await axios.post('profile', FormDataComponent, {
-                headers: { 'Content-Type': 'multipart/form-data' }
-            })
-            .then(() => {
-                document.getElementById('user-avatar')?.setAttribute('src', '/assets/profile_pictures/' + props.flash.profile_picture);
-            });
-        } catch (err) {
-            //add error handling
-            console.error(err);
-        }
-    }
-
     function removeProfileImage(){
         const element = document.getElementById('image-input-opaq-picture-uploader') as HTMLInputElement;
         element.files = null;
@@ -81,6 +60,12 @@
         if(!labels.includes(post.target?.innerText)){
             showCheckboxes();
         }
+    }
+
+    function updateProfilePicture(){
+        const newPage = usePage();
+        const newUser = newPage.props.auth.user as User;
+        document.getElementById('user-avatar')?.setAttribute('src', 'https://countincookies.blob.core.windows.net/profilepictures/' + newUser.profile_picture);
     }
 
     /** functions loaded when the page loads */
@@ -283,11 +268,13 @@
                     />
 
                     <Form
-                        method="post"
-                        v-on:submit.prevent="saveProfileImage"
+                        v-bind="ProfileController.post.form()"
                         v-slot="{ errors, processing, recentlySuccessful }"
-                        class="flex flex-col gap-6"
+                        class="flex flex-col gap-6" 
                     >
+                    <div>
+                    <span v-if="recentlySuccessful">{{ updateProfilePicture() }}</span>
+                    </div>
                         <div class="grid w-full max-w-sm items-center gap-1.5">
                             <ImageInput 
                                 accept="image/png, image/jpeg"

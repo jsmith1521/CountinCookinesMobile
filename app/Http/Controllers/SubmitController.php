@@ -298,18 +298,17 @@ class SubmitController extends Controller
 
     public function saveProfileImage(Request $Request)
     {
-        $uploads_dir = '/public/assects/images/profile_images';
+        $uploads_dir = 'profilepictures/';
         $posts = $Request->all();
         $profilePicture = (string) $posts['profilePicture'];
-        $name = basename($profilePicture);
-        $tmp_name = time() . '_' . $Request->file('profilePicture')->getClientOriginalName();
-        move_uploaded_file($tmp_name, "$uploads_dir/$name");
+        $tmp_name = time() . '.' . $Request->file('profilePicture')->getClientOriginalExtension();
+        $Request->file('profilePicture')->storeAs($uploads_dir, $tmp_name, 'azure');
         DB::table('users')
             ->where('id', '=', $Request->user()->id)
             ->update(['profile_picture' => $profilePicture]);
         $data = [
-            'status' => 200,
-            'message' => 'Update profile picture successfully',
+            'message' => 'Saved profile picture successfully',
+            'profile_picture' => $tmp_name,
         ];
         return response()->json($data);
     }

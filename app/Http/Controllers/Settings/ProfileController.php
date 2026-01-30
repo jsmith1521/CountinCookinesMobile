@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
@@ -66,11 +67,20 @@ class ProfileController extends Controller
         if ($Request->hasFile('picture-uploader')) {
             $image = $Request->file('picture-uploader');
             $fileName = time() . '.' . $image->getClientOriginalExtension();
-            $image->move(base_path('\public\assets\profile_pictures'), $fileName);
+            $uploads_dir = 'profilepictures/';
+            $Request->file('picture-uploader')->storeAs($uploads_dir, $fileName, 'azure');
             DB::table('users')
                 ->where('id', '=', $Request->user()->id)
                 ->update(['profile_picture' => $fileName]);
-            return to_route('profile.edit')->with('profile_picture', $fileName)->with('message', 'Profile updated successfully');
+            $data = [
+                'status' => 200,
+                'message' => 'Saved profile picture successfully',
+                'filePath' => $fileName,
+            ];
+            return to_route('profile.edit')
+                ->with('profile_picture', $data['filePath'])
+                ->with('message', $data['message']);
+
         }
         return to_route('profile.edit')->with('message', 'file not found or sent')->with('status', '404');
     }
