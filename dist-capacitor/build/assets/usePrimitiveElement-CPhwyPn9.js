@@ -1,0 +1,1 @@
+import{q as r}from"./useForwardExpose-QeK8tbJO.js";import{E as m,r as n}from"./app-CTLp3ykB.js";function s(){const e=n(),t=m(()=>r(e.value));return{primitiveElement:e,currentElement:t}}export{s as u};

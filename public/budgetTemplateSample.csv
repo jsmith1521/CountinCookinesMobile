@@ -1,0 +1,4 @@
+"Name of Budget","Name of Income","Type of Income","Frequency of Income","Amount of Income","Budget Month Year"
+"test 1","My Job",Job,Quarterly,6000,12/2025
+"Name of Budget","Name of Outgoing","Type of Outgoing","Frequency of Outgoing","Amount of Outgoing","Due Date","Date Paid","Budget Month Year"
+"test 1",rent,Rent,Bi-Weekly,1500,2025-12-26,2025-12-26,12/2025

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Countin Cookies</string>
+    <string name="title_activity_main">Countin Cookies</string>
+    <string name="package_name">com.countincookies.app</string>
+    <string name="custom_url_scheme">com.countincookies.app</string>
+</resources>

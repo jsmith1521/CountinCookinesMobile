@@ -1,0 +1,1 @@
+import{d as n,c as t,n as o,u as l,y as r,v as c,h as p}from"./app-CTLp3ykB.js";const m=n({__name:"CardTitle",props:{class:{type:[Boolean,null,String,Object,Array]}},setup(e){const s=e;return(a,d)=>(p(),t("h3",{"data-slot":"card-title",class:o(l(r)("leading-none font-semibold",s.class))},[c(a.$slots,"default")],2))}});export{m as _};
